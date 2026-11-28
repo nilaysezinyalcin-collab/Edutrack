@@ -17,10 +17,19 @@ echo "======================================================"
     fi
 ) &
 
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 if which python3 > /dev/null 2>&1; then
-    python3 -m http.server 5173 --directory "$DIR"
+    if [ -f "$ROOT_DIR/server.py" ]; then
+        python3 "$ROOT_DIR/server.py"
+    else
+        python3 -m http.server 5173 --directory "$DIR"
+    fi
 elif which python > /dev/null 2>&1; then
-    python -m http.server 5173 --directory "$DIR"
+    if [ -f "$ROOT_DIR/server.py" ]; then
+        python "$ROOT_DIR/server.py"
+    else
+        python -m http.server 5173 --directory "$DIR"
+    fi
 elif which npx > /dev/null 2>&1; then
     npx serve "$DIR" -l 5173
 else

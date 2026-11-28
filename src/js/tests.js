@@ -245,9 +245,12 @@
       id: "TC-12", req: "FR-06",
       name: "Hiç görev yokken ilerleme %0 gösterilir, hata oluşmaz",
       fn: function () {
+        var prevHtml = container().innerHTML;
         container().innerHTML = "";
         updateAllStats();
         assert(progressPercent() === 0, "Görev yokken ilerleme %0 değil: %" + progressPercent());
+        container().innerHTML = prevHtml;
+        updateAllStats();
       }
     },
     {
@@ -308,6 +311,135 @@
           .filter(function (el) { return el.getAttribute("role") !== "button" || el.getAttribute("tabindex") !== "0"; });
         assert(bad.length === 0, bad.length + " kart klavyeyle erişilemiyor");
       }
+    },
+    {
+      id: "TC-18", req: "NFR-08 (güvenlik)",
+      name: "Hafta detay modalında görev başlığındaki HTML kodu çalıştırılmaz (XSS)",
+      fn: function () {
+        window.__xssModalTriggered = false;
+        var payload = '<img src=x onerror="window.__xssModalTriggered=true">';
+        addNewTaskDirectly(payload, "Modal XSS testi", "1", "Düşük", "Test");
+        showWeekModal(1);
+        var modalList = document.getElementById("modal-week-tasks-list");
+        assert(modalList.querySelector("img") === null, "Hafta modalında HTML etiketi oluştu");
+        assert(window.__xssModalTriggered === false, "Hafta modalında zararlı kod çalıştı");
+        closeWeekModal();
+        var added = rows().filter(function (r) {
+          return r.querySelector(".task-title").textContent === payload;
+        })[0];
+        if (added) deleteTaskRow(added.querySelector(".btn-task-delete"));
+      }
+    },
+    {
+      id: "TC-19", req: "FR-13, FR-14",
+      name: "KTÜ AGNO: MDS, BDS, Final < 50 → FF barajı ve AI üzerinden ekleme doğru hesaplanır",
+      fn: function () {
+        var mdsAA = calculateKtuLetter(92, 85, false, 55);
+        assert(mdsAA.letter === "AA" && mdsAA.gpa === 4.0, "MDS AA hatalı: " + mdsAA.letter);
+
+        var finalFail = calculateKtuLetter(80, 45, false, 55);
+        assert(finalFail.letter === "FF" && finalFail.gpa === 0.0, "Final < 50 barajı FF vermedi: " + finalFail.letter);
+
+        var bdsHigh = calculateKtuLetter(75, 75, true, 50);
+        assert(bdsHigh.letter === "AA" && bdsHigh.gpa === 4.0, "BDS çan eğrisi hatalı: " + bdsHigh.letter);
+
+        // AI aksiyonundan AGNO ekleme (score/gpa uyumu, NaN olmamalı)
+        saveAgnoCourses([]);
+        executeAiAction("add_agno_course", "Yazılım Geliştirme|4|82|BA|3.5");
+        executeAiAction("add_agno_course", "Veritabanı|4|40|FF|0");
+        var agnoText = document.getElementById("agno-display-val").textContent.trim();
+        assert(agnoText === "1.75", "Beklenen AGNO 1.75, bulunan: " + agnoText);
+        assert(document.getElementById("agno-courses-tbody").textContent.indexOf("undefined") === -1, "AGNO tablosunda 'undefined' görünüyor");
+      }
+    },
+    {
+      id: "TC-20", req: "NFR-08 (güvenlik)",
+      name: "AGNO ve Ders Programı tablolarında HTML/XSS girdisi düz metin olarak gösterilir",
+      fn: function () {
+        window.__xssTableTriggered = false;
+        var payload = '<img src=x onerror="window.__xssTableTriggered=true">';
+        saveAgnoCourses([]);
+        addAgnoCourseDirectly(payload, 3, 85, "BA", 3.5, false);
+        assert(document.getElementById("agno-courses-tbody").querySelector("img") === null, "AGNO tablosunda HTML oluştu");
+
+        clearScheduleDirectly();
+        addScheduleCourseDirectly("Pazartesi", "09:00 - 11:00", payload, "<b>D101</b>");
+        var schBody = document.getElementById("schedule-table-body");
+        assert(schBody.querySelector("img") === null, "Ders programında HTML etiketi oluştu");
+        assert(window.__xssTableTriggered === false, "Tablolarda zararlı kod çalıştı");
+      }
+    },
+    {
+      id: "TC-21", req: "FR-15, FR-08",
+      name: "Kişisel çalışma notu eklenir, localStorage'da korunur ve silinir",
+      fn: function () {
+        var titleEl = document.getElementById("p-note-title");
+        var contentEl = document.getElementById("p-note-content");
+        titleEl.value = "TEST Not Başlığı";
+        contentEl.value = "Otomatik test not içeriği";
+        submitPersonalNote();
+
+        var notes = getStoredPersonalNotes();
+        var added = notes.filter(function (n) { return n.title === "TEST Not Başlığı"; })[0];
+        assert(added, "Kişisel not localStorage'a kaydedilmedi");
+        assert(document.getElementById("personal-notes-container").textContent.indexOf("TEST Not Başlığı") !== -1, "Kişisel not ekranda görünmedi");
+
+        deletePersonalNote(added.id);
+        assert(!getStoredPersonalNotes().some(function (n) { return n.id === added.id; }), "Silinen not hâlâ kayıtlı");
+      }
+    },
+    {
+      id: "TC-22", req: "FR-04, FR-02",
+      name: "Yüksek Öncelik sayacı filtreyle tutarlıdır ve karttan silme yalnızca seçilen görevi siler",
+      fn: function () {
+        resetFilters();
+        // Hem tamamlanmış hem devam eden yüksek öncelikli görevler varken tutarlılığı doğrula
+        addNewTaskDirectly("Yüksek Öncelik Tamamlanan TEST", "1", "2", "Yüksek", "Test");
+        var doneRow = rows()[0];
+        doneRow.querySelector(".task-checkbox-input").checked = true;
+        toggleTaskStatus(doneRow.querySelector(".task-checkbox-input"));
+        addNewTaskDirectly("Yüksek Öncelik Aktif TEST", "2", "2", "Yüksek", "Test");
+
+        var highStat = parseInt(document.getElementById("stat-high-tasks").textContent, 10);
+        assert(highStat > 0, "Aktif yüksek öncelikli görev sayacı 0 olmamalı");
+        setTaskStatusFilter("high-priority", document.getElementById("btn-filter-high"));
+        assert(visibleRows().length === highStat, "Yüksek öncelik sayacı (" + highStat + ") ile filtrelenen görev (" + visibleRows().length + ") uyuşmuyor");
+        assert(visibleRows().every(function (r) { return r.getAttribute("data-status") !== "completed"; }), "Yüksek öncelik filtresi tamamlanmış görev gösteriyor");
+        resetFilters();
+
+        // Benzer başlıklı iki görev ekle; birini karttan silince diğeri kalmalı
+        addNewTaskDirectly("Kısa Görev", "1", "2", "Orta", "Test");
+        addNewTaskDirectly("Kısa Görev Uzantılı Başlık", "2", "2", "Orta", "Test");
+        renderTaskCards("all");
+        var shortCard = Array.prototype.slice.call(document.querySelectorAll("#task-cards-grid .task-card-item"))
+          .filter(function (c) { return c.getAttribute("data-task-title") === "Kısa Görev"; })[0];
+        assert(shortCard, "Eklenen görev kartı bulunamadı");
+        shortCard.querySelector(".btn-task-delete").click();
+
+        var titles = rows().map(function (r) { return r.querySelector(".task-title").textContent.trim(); });
+        assert(titles.indexOf("Kısa Görev") === -1, "Seçilen görev silinmedi");
+        assert(titles.indexOf("Kısa Görev Uzantılı Başlık") !== -1, "Benzer başlıklı diğer görev yanlışlıkla silindi");
+      }
+    },
+    {
+      id: "TC-23", req: "FR-01, FR-03",
+      name: "Giriş doğrulaması hatalı şifreyi reddeder, geçerli demo hesabı kabul eder",
+      fn: function () {
+        var emailEl = document.getElementById("login-email");
+        var passEl = document.getElementById("login-password");
+        var errEl = document.getElementById("login-error-msg");
+
+        emailEl.value = "444082";
+        passEl.value = "yanlis-sifre";
+        var badRes = handleLogin();
+        assert(badRes === false, "Hatalı şifreyle giriş kabul edildi");
+        assert(errEl && errEl.style.display !== "none", "Hatalı şifre uyarısı görünmedi");
+
+        emailEl.value = "444082";
+        passEl.value = "123456";
+        var okRes = handleLogin();
+        assert(okRes === true && currentUser && currentUser.studentNo === "444082", "Geçerli demo girişi başarısız oldu");
+      }
     }
   ];
 
@@ -323,18 +455,29 @@
     return {
       ls: ls,
       tasksHtml: container().innerHTML,
-      theme: document.documentElement.getAttribute("data-theme")
+      theme: document.documentElement.getAttribute("data-theme"),
+      user: currentUser,
+      authDisplay: document.getElementById("auth-section") ? document.getElementById("auth-section").style.display : "",
+      appDisplay: document.getElementById("student-portal-app") ? document.getElementById("student-portal-app").style.display : ""
     };
   }
 
   function restore(b) {
     localStorage.clear();
     Object.keys(b.ls).forEach(function (k) { localStorage.setItem(k, b.ls[k]); });
+    currentUser = b.user || null;
+    if (document.getElementById("auth-section")) document.getElementById("auth-section").style.display = b.authDisplay;
+    if (document.getElementById("student-portal-app")) document.getElementById("student-portal-app").style.display = b.appDisplay;
+    var loginErr = document.getElementById("login-error-msg");
+    if (loginErr) loginErr.style.display = "none";
     container().innerHTML = b.tasksHtml;
     document.documentElement.setAttribute("data-theme", b.theme || "light");
     resetFilters();
     updateAllStats();
+    if (typeof renderAgnoUI === "function") renderAgnoUI();
+    if (typeof renderScheduleUI === "function") renderScheduleUI();
     if (typeof restorePersonalNotes === "function") restorePersonalNotes();
+    if (typeof renderTaskCards === "function") renderTaskCards("all");
     // updateAllStats kaydı tetikleyebilir; kullanıcının orijinal kaydını geri yaz
     if (b.ls[TASKS_KEY] !== undefined) localStorage.setItem(TASKS_KEY, b.ls[TASKS_KEY]);
     else localStorage.removeItem(TASKS_KEY);

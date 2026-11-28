@@ -24,6 +24,21 @@ function initTheme() {
 
 // 2. AUTH & GİRİŞ / KAYIT YÖNETİMİ
 var currentUser = null;
+var DEFAULT_TASKS_HTML = "";
+
+var DEMO_USERS = [
+  { name: "İsmail Korkmaz", email: "ismail@ktu.edu.tr", studentNo: "444082", dept: "Yazılım Geliştirme", password: "123456" },
+  { name: "Nilay Sezin Yalçın", email: "nilay@ktu.edu.tr", studentNo: "444090", dept: "Yazılım Geliştirme", password: "123456" },
+  { name: "Oğuzhan İnce", email: "oguzhan@ktu.edu.tr", studentNo: "444083", dept: "Yazılım Geliştirme", password: "123456" },
+  { name: "Onur Uzun", email: "onur@ktu.edu.tr", studentNo: "444101", dept: "Yazılım Geliştirme", password: "123456" }
+];
+
+function getUserStorageSuffix() {
+  if (!currentUser || !currentUser.studentNo || String(currentUser.studentNo).trim() === "444082") {
+    return "";
+  }
+  return "_" + String(currentUser.studentNo).trim().replace(/[^a-zA-Z0-9_-]/g, "");
+}
 
 function switchAuthTab(tab) {
   document.getElementById("tab-login").classList.toggle("active", tab === "login");
@@ -34,6 +49,8 @@ function switchAuthTab(tab) {
   if (errLog) errLog.style.display = "none";
   var errReg = document.getElementById("reg-error-msg");
   if (errReg) errReg.style.display = "none";
+  var succReg = document.getElementById("reg-success-msg");
+  if (succReg) succReg.style.display = "none";
 }
 
 function handleLogin(e) {
@@ -42,71 +59,105 @@ function handleLogin(e) {
   var pass = document.getElementById("login-password") ? document.getElementById("login-password").value : "";
   var errEl = document.getElementById("login-error-msg");
 
-  if (!loginInput) {
-    // Otomatik varsayılan demo kullanıcı
-    loginInput = "444082";
+  if (!loginInput || !pass) {
+    if (errEl) {
+      errEl.textContent = "❌ Lütfen e-posta/öğrenci no ve şifre alanlarını doldurunuz.";
+      errEl.style.display = "block";
+    }
+    return false;
   }
 
-  var users = JSON.parse(localStorage.getItem("portal_users_db") || "[]");
+  var users = [];
+  try {
+    users = JSON.parse(localStorage.getItem("portal_users_db") || "[]");
+    if (!Array.isArray(users)) users = [];
+  } catch (err) {
+    users = [];
+  }
+
+  var lowerInput = loginInput.toLowerCase();
   var found = users.find(function(u) {
-    return (u.email && u.email.toLowerCase() === loginInput.toLowerCase()) ||
+    return (u.email && u.email.toLowerCase() === lowerInput) ||
            (u.studentNo && String(u.studentNo).trim() === loginInput);
   });
 
   if (found) {
-    currentUser = found;
-  } else if (loginInput.toLowerCase().includes("ismail") || loginInput === "444082" || loginInput.toLowerCase() === "ismail@ktu.edu.tr") {
-    currentUser = { name: "İsmail Korkmaz", email: "ismail@ktu.edu.tr", studentNo: "444082", dept: "Yazılım Geliştirme" };
-  } else if (loginInput.toLowerCase().includes("nilay") || loginInput === "444090" || loginInput.toLowerCase() === "nilay@ktu.edu.tr") {
-    currentUser = { name: "Nilay Sezin Yalçın", email: "nilay@ktu.edu.tr", studentNo: "444090", dept: "Yazılım Geliştirme" };
-  } else if (loginInput.toLowerCase().includes("oguzhan") || loginInput.toLowerCase().includes("oğuzhan") || loginInput === "444083" || loginInput.toLowerCase() === "oguzhan@ktu.edu.tr") {
-    currentUser = { name: "Oğuzhan İnce", email: "oguzhan@ktu.edu.tr", studentNo: "444083", dept: "Yazılım Geliştirme" };
-  } else if (loginInput.toLowerCase().includes("onur") || loginInput === "444101" || loginInput.toLowerCase() === "onur@ktu.edu.tr") {
-    currentUser = { name: "Onur Uzun", email: "onur@ktu.edu.tr", studentNo: "444101", dept: "Yazılım Geliştirme" };
-  } else if (loginInput.includes("@")) {
-    var prefix = loginInput.split("@")[0].replace(/[._-]/g, " ");
-    var capName = prefix.charAt(0).toUpperCase() + prefix.slice(1);
-    currentUser = { name: capName, email: loginInput, studentNo: "444000", dept: "Yazılım Geliştirme" };
+    if (found.password && found.password !== pass) {
+      if (errEl) {
+        errEl.textContent = "❌ Girilen e-posta/öğrenci no veya şifre hatalı! Lütfen bilgilerinizi kontrol ediniz.";
+        errEl.style.display = "block";
+      }
+      return false;
+    }
+    currentUser = { name: found.name, email: found.email, studentNo: found.studentNo, dept: found.dept };
   } else {
-    var cleanName = loginInput.charAt(0).toUpperCase() + loginInput.slice(1);
-    currentUser = { name: cleanName, email: loginInput + "@ktu.edu.tr", studentNo: loginInput, dept: "Yazılım Geliştirme" };
+    var demoFound = DEMO_USERS.find(function(u) {
+      return u.email.toLowerCase() === lowerInput || u.studentNo === loginInput;
+    });
+    if (demoFound && demoFound.password === pass) {
+      currentUser = { name: demoFound.name, email: demoFound.email, studentNo: demoFound.studentNo, dept: demoFound.dept };
+    } else {
+      if (errEl) {
+        errEl.textContent = "❌ Girilen e-posta/öğrenci no veya şifre hatalı! (Demo: 444082 / 123456)";
+        errEl.style.display = "block";
+      }
+      return false;
+    }
   }
 
   if (errEl) errEl.style.display = "none";
   localStorage.setItem("portal_session_user", JSON.stringify(currentUser));
+  restoreTasksFromStorage();
   launchPortalApp();
   showPortalToast("AkademiX'e hoş geldin, " + currentUser.name + "! 🚀");
+  return true;
 }
 
 function handleRegister(e) {
   if (e && e.preventDefault) e.preventDefault();
-  var no = document.getElementById("reg-no") ? document.getElementById("reg-no").value.trim() : "444082";
-  var ad = document.getElementById("reg-ad") ? document.getElementById("reg-ad").value.trim() : "İsmail";
-  var soyad = document.getElementById("reg-soyad") ? document.getElementById("reg-soyad").value.trim() : "Korkmaz";
+  var no = document.getElementById("reg-no") ? document.getElementById("reg-no").value.trim() : "";
+  var ad = document.getElementById("reg-ad") ? document.getElementById("reg-ad").value.trim() : "";
+  var soyad = document.getElementById("reg-soyad") ? document.getElementById("reg-soyad").value.trim() : "";
   var dept = document.getElementById("reg-dept") ? document.getElementById("reg-dept").value.trim() : "Yazılım Geliştirme";
-  var email = document.getElementById("reg-email") ? document.getElementById("reg-email").value.trim() : "ismail@ktu.edu.tr";
-  var pass = document.getElementById("reg-password") ? document.getElementById("reg-password").value : "123456";
+  var email = document.getElementById("reg-email") ? document.getElementById("reg-email").value.trim() : "";
+  var pass = document.getElementById("reg-password") ? document.getElementById("reg-password").value : "";
   var errEl = document.getElementById("reg-error-msg");
   var succEl = document.getElementById("reg-success-msg");
 
-  if (!no || !ad || !soyad || !email) {
+  if (!no || !ad || !soyad || !email || pass.length < 6) {
     if (errEl) {
       errEl.style.display = "block";
-      errEl.textContent = "❌ Lütfen gerekli alanları doldurunuz!";
+      errEl.textContent = pass.length > 0 && pass.length < 6
+        ? "❌ Şifreniz en az 6 karakter olmalıdır!"
+        : "❌ Lütfen tüm zorunlu alanları eksiksiz doldurunuz!";
     }
-    return;
+    if (succEl) succEl.style.display = "none";
+    return false;
   }
 
   if (errEl) errEl.style.display = "none";
-  currentUser = { name: ad + " " + soyad, email: email, studentNo: no, dept: dept };
-  var users = JSON.parse(localStorage.getItem("portal_users_db") || "[]");
-  users.push(currentUser);
+  var newUserRecord = { name: ad + " " + soyad, email: email, studentNo: no, dept: dept, password: pass };
+  currentUser = { name: newUserRecord.name, email: email, studentNo: no, dept: dept };
+
+  var users = [];
+  try {
+    users = JSON.parse(localStorage.getItem("portal_users_db") || "[]");
+    if (!Array.isArray(users)) users = [];
+  } catch (err) {
+    users = [];
+  }
+  users = users.filter(function(u) {
+    return u.studentNo !== no && (!u.email || u.email.toLowerCase() !== email.toLowerCase());
+  });
+  users.push(newUserRecord);
   localStorage.setItem("portal_users_db", JSON.stringify(users));
   localStorage.setItem("portal_session_user", JSON.stringify(currentUser));
 
   if (succEl) succEl.style.display = "block";
+  restoreTasksFromStorage();
   launchPortalApp();
   showPortalToast("Hesabın başarıyla oluşturuldu! Hoş geldin, " + currentUser.name + " 🎉");
+  return true;
 }
 
 function logoutStudent() {
@@ -116,7 +167,7 @@ function logoutStudent() {
   // Giriş ekranına dön
   document.getElementById("auth-section").style.display = "flex";
   document.getElementById("student-portal-app").style.display = "none";
-  
+
   // AI asistan giriş ekranında görünmeye devam eder ve mesaj havuzu sıfırlanır
   var aiW = document.querySelector(".ai-widget-wrapper");
   if (aiW) aiW.style.display = "block";
@@ -140,6 +191,7 @@ function launchPortalApp() {
     var elName = document.getElementById("user-display-name");
     if (elName) elName.textContent = currentUser.name;
   }
+  updateAiProviderBadge();
   renderScheduleUI();
   renderAgnoUI();
   updateAllStats();
@@ -151,10 +203,26 @@ function launchPortalApp() {
 // =========================================================================
 // KTÜ AGNO VE ÇOKLU DERS HESAPLAMA SİSTEMİ (30 Kişi Kuralı & Değerlendirme Seçimi)
 // =========================================================================
-var AGNO_STORAGE_KEY = "campusflow_agno_courses_v4";
+var AGNO_STORAGE_KEY = "akademix_agno_courses_v1";
+var LEGACY_AGNO_STORAGE_KEY = "campusflow_agno_courses_v4";
+
+function getAgnoStorageKey() {
+  return AGNO_STORAGE_KEY + getUserStorageSuffix();
+}
+
+function resetGradeWizardForm() {
+  var form = document.getElementById("form-grade-wizard");
+  if (form) form.reset();
+  ["vize", "final", "lab", "proje", "odev", "quiz"].forEach(function(t) {
+    toggleWizInput(t);
+  });
+  toggleRelativeInputs();
+  calcWizTotalWeight();
+}
 
 function openCourseGradeWizard() {
   document.getElementById("modal-grade-wizard").style.display = "flex";
+  toggleRelativeInputs();
   calcWizTotalWeight();
 }
 
@@ -163,14 +231,17 @@ function closeCourseGradeWizard() {
 }
 
 function toggleRelativeInputs() {
-  var isGe30 = document.querySelector('input[name="wiz-class-size"]:checked').value === "ge30";
-  document.getElementById("wiz-relative-box").style.display = isGe30 ? "flex" : "none";
+  var checked = document.querySelector('input[name="wiz-class-size"]:checked');
+  var isGe30 = checked ? checked.value === "ge30" : true;
+  var box = document.getElementById("wiz-relative-box");
+  if (box) box.style.display = isGe30 ? "flex" : "none";
 }
 
 function toggleWizInput(type) {
   var cb = document.getElementById("wiz-cb-" + type);
   var wInput = document.getElementById("wiz-w-" + type);
   var sInput = document.getElementById("wiz-s-" + type);
+  if (!cb || !wInput || !sInput) return;
 
   wInput.disabled = !cb.checked;
   sInput.disabled = !cb.checked;
@@ -197,13 +268,22 @@ function calcWizTotalWeight() {
 
 function getAgnoCourses() {
   try {
-    var d = localStorage.getItem(AGNO_STORAGE_KEY);
-    return d ? JSON.parse(d) : [];
+    var key = getAgnoStorageKey();
+    var d = localStorage.getItem(key);
+    if (!d && getUserStorageSuffix() === "") {
+      d = localStorage.getItem(LEGACY_AGNO_STORAGE_KEY);
+    }
+    var parsed = d ? JSON.parse(d) : [];
+    return Array.isArray(parsed) ? parsed : [];
   } catch(e) { return []; }
 }
 
 function saveAgnoCourses(list) {
-  localStorage.setItem(AGNO_STORAGE_KEY, JSON.stringify(list));
+  try {
+    localStorage.setItem(getAgnoStorageKey(), JSON.stringify(list));
+  } catch(e) {
+    console.warn("AGNO dersleri kaydedilemedi:", e);
+  }
 }
 
 function submitCourseGradeWizard(e) {
@@ -233,7 +313,7 @@ function submitCourseGradeWizard(e) {
   });
 
   if (totalWeight <= 0) {
-    alert("Lütfen en az bir değerlendirme bileşeni seçin!");
+    showPortalToast("⚠️ Lütfen en az bir değerlendirme bileşeni seçin!");
     return;
   }
 
@@ -256,40 +336,39 @@ function submitCourseGradeWizard(e) {
 
   renderAgnoUI();
   closeCourseGradeWizard();
-  document.getElementById("form-grade-wizard").reset();
+  resetGradeWizardForm();
   showPortalToast(name + " dersi ve notu başarıyla eklendi! 🎓");
 }
 
 // KTÜ 30 Kişi Kuralı ve Harf Notu Skalası
 function calculateKtuLetter(score, finalScore, isGe30, classAvg) {
   // KTÜ Final Barajı: Final < 50 ise doğrudan FF
-  if (finalScore !== null && finalScore < 50) {
-    return { letter: "FF", gpa: 0.0 };
+  if (finalScore !== null && finalScore !== undefined && finalScore < 50) {
+    return { letter: "FF", gpa: 0.0, statusDesc: "❌ Başarısız (KTÜ Final 50 Barajı Altı!)" };
   }
 
   // 1. Durum: Sınıf < 30 Kişi (Mutlak Değerlendirme Sistemi)
   if (!isGe30) {
-    if (score >= 90) return { letter: "AA", gpa: 4.0 };
-    if (score >= 80) return { letter: "BA", gpa: 3.5 };
-    if (score >= 75) return { letter: "BB", gpa: 3.0 };
-    if (score >= 70) return { letter: "CB", gpa: 2.5 };
-    if (score >= 60) return { letter: "CC", gpa: 2.0 };
-    if (score >= 50) return { letter: "DC", gpa: 1.5 };
-    if (score >= 40) return { letter: "DD", gpa: 1.0 };
-    return { letter: "FF", gpa: 0.0 };
+    if (score >= 90) return { letter: "AA", gpa: 4.0, statusDesc: "🌟 Mükemmel (Geçti)" };
+    if (score >= 80) return { letter: "BA", gpa: 3.5, statusDesc: "🎉 Çok İyi (Geçti)" };
+    if (score >= 75) return { letter: "BB", gpa: 3.0, statusDesc: "✅ İyi (Geçti)" };
+    if (score >= 70) return { letter: "CB", gpa: 2.5, statusDesc: "✅ Orta-İyi (Geçti)" };
+    if (score >= 60) return { letter: "CC", gpa: 2.0, statusDesc: "✅ Orta (Geçti)" };
+    if (score >= 50) return { letter: "DC", gpa: 1.5, statusDesc: "⚠️ Koşullu Geçer" };
+    if (score >= 40) return { letter: "DD", gpa: 1.0, statusDesc: "⚠️ Koşullu Geçer" };
+    return { letter: "FF", gpa: 0.0, statusDesc: "❌ Başarısız (Kaldı)" };
   }
 
   // 2. Durum: Sınıf >= 30 Kişi (Bağıl Değerlendirme / Çan Eğrisi)
-  // Çan eğrisinde sınıf ortalamasına göre baremler esner (Örn: Sınıf ortalaması 50 ise CC baremi 50 civarına kayar)
   var diff = score - classAvg;
-  if (diff >= 25 || score >= 88) return { letter: "AA", gpa: 4.0 };
-  if (diff >= 18 || score >= 80) return { letter: "BA", gpa: 3.5 };
-  if (diff >= 10 || score >= 72) return { letter: "BB", gpa: 3.0 };
-  if (diff >= 3  || score >= 65) return { letter: "CB", gpa: 2.5 };
-  if (diff >= -5 || score >= 55) return { letter: "CC", gpa: 2.0 };
-  if (diff >= -12 || score >= 48) return { letter: "DC", gpa: 1.5 };
-  if (diff >= -20 || score >= 40) return { letter: "DD", gpa: 1.0 };
-  return { letter: "FF", gpa: 0.0 };
+  if (diff >= 25 || score >= 88) return { letter: "AA", gpa: 4.0, statusDesc: "🌟 Mükemmel (Geçti)" };
+  if (diff >= 18 || score >= 80) return { letter: "BA", gpa: 3.5, statusDesc: "🎉 Çok İyi (Geçti)" };
+  if (diff >= 10 || score >= 72) return { letter: "BB", gpa: 3.0, statusDesc: "✅ İyi (Geçti)" };
+  if (diff >= 3  || score >= 65) return { letter: "CB", gpa: 2.5, statusDesc: "✅ Orta-İyi (Geçti)" };
+  if (diff >= -5 || score >= 55) return { letter: "CC", gpa: 2.0, statusDesc: "✅ Orta (Geçti)" };
+  if (diff >= -12 || score >= 48) return { letter: "DC", gpa: 1.5, statusDesc: "⚠️ Koşullu Geçer" };
+  if (diff >= -20 || score >= 40) return { letter: "DD", gpa: 1.0, statusDesc: "⚠️ Koşullu Geçer" };
+  return { letter: "FF", gpa: 0.0, statusDesc: "❌ Başarısız (Kaldı)" };
 }
 
 function deleteAgnoCourse(index) {
@@ -328,22 +407,31 @@ function renderAgnoUI() {
   var weightedGpaSum = 0;
 
   list.forEach(function(c, idx) {
-    totalCredits += c.credit;
-    weightedGpaSum += (c.gpa * c.credit);
+    var credit = parseFloat(c.credit) || 0;
+    var score = (c.score !== undefined && c.score !== null) ? c.score : (c.avg !== undefined ? c.avg : 0);
+    var gpa = (c.gpa !== undefined && c.gpa !== null) ? parseFloat(c.gpa) : (c.point !== undefined ? parseFloat(c.point) : 0);
+    if (isNaN(gpa)) gpa = 0;
+
+    totalCredits += credit;
+    weightedGpaSum += (gpa * credit);
 
     var tr = document.createElement("tr");
     tr.innerHTML = `
       <td>
-        <strong>${c.name}</strong>
+        <strong>${escapeAiHtml(c.name)}</strong>
         <div style="font-size:0.7rem; color:var(--text-muted);">${c.isRelative ? "Bağıl (≥30)" : "Mutlak (<30)"}</div>
       </td>
-      <td>${c.credit} AKTS</td>
-      <td>${c.score}</td>
-      <td><strong style="color:var(--primary); font-size:0.95rem;">${c.letter}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">(${c.gpa})</span></td>
+      <td>${escapeAiHtml(credit)} AKTS</td>
+      <td>${escapeAiHtml(score)}</td>
+      <td><strong style="color:var(--primary); font-size:0.95rem;">${escapeAiHtml(c.letter)}</strong> <span style="font-size:0.75rem; color:var(--text-muted);">(${gpa.toFixed(1)})</span></td>
       <td>
-        <button onclick="deleteAgnoCourse(${idx})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:1.1rem;" title="Sil">×</button>
+        <button type="button" class="btn-agno-delete" aria-label="Dersi sil: ${escapeAiHtml(c.name)}" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:1.1rem;" title="Sil">×</button>
       </td>
     `;
+    var delBtn = tr.querySelector(".btn-agno-delete");
+    if (delBtn) {
+      delBtn.addEventListener("click", function() { deleteAgnoCourse(idx); });
+    }
     tbody.appendChild(tr);
   });
 
@@ -369,41 +457,65 @@ function renderAgnoUI() {
 }
 
 // 4. KULLANICI DERS PROGRAMI YÖNETİMİ
-var SCH_KEY = "campusflow_schedule_items_v3";
+var SCH_KEY = "akademix_schedule_items_v1";
+var LEGACY_SCH_KEY = "campusflow_schedule_items_v3";
+
+function getScheduleStorageKey() {
+  return SCH_KEY + getUserStorageSuffix();
+}
 
 function toggleAddCourseForm() {
   var f = document.getElementById("course-add-form");
+  if (!f) return;
   f.style.display = f.style.display === "none" ? "block" : "none";
 }
 
 function getSchedule() {
   try {
-    var d = localStorage.getItem(SCH_KEY);
-    return d ? JSON.parse(d) : [];
+    var key = getScheduleStorageKey();
+    var d = localStorage.getItem(key);
+    if (!d && getUserStorageSuffix() === "") {
+      d = localStorage.getItem(LEGACY_SCH_KEY);
+    }
+    var parsed = d ? JSON.parse(d) : [];
+    return Array.isArray(parsed) ? parsed : [];
   } catch(e) { return []; }
+}
+
+function saveSchedule(list) {
+  try {
+    localStorage.setItem(getScheduleStorageKey(), JSON.stringify(list));
+  } catch(e) {
+    console.warn("Ders programı kaydedilemedi:", e);
+  }
 }
 
 function renderScheduleUI() {
   var tbody = document.getElementById("schedule-table-body");
   var emptyAlert = document.getElementById("schedule-empty-alert");
+  if (!tbody) return;
   var list = getSchedule();
   tbody.innerHTML = "";
 
   if (list.length === 0) {
-    emptyAlert.style.display = "block";
+    if (emptyAlert) emptyAlert.style.display = "block";
     return;
   }
-  emptyAlert.style.display = "none";
+  if (emptyAlert) emptyAlert.style.display = "none";
 
   list.forEach(function(item, idx) {
     var tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><strong>${item.day}</strong></td>
-      <td style="font-size:0.8rem;">${item.time}</td>
-      <td><strong>${item.name}</strong></td>
-      <td><span style="background:var(--bg-hover); padding:0.2rem 0.5rem; border-radius:4px; font-size:0.8rem; font-weight:700;">${item.room}</span></td>
-      <td><button onclick="deleteCourse(${idx})" style="background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--danger);" title="Sil">×</button></td>
+      <td><strong>${escapeAiHtml(item.day)}</strong></td>
+      <td style="font-size:0.8rem;">${escapeAiHtml(item.time)}</td>
+      <td><strong>${escapeAiHtml(item.name)}</strong></td>
+      <td><span style="background:var(--bg-hover); padding:0.2rem 0.5rem; border-radius:4px; font-size:0.8rem; font-weight:700;">${escapeAiHtml(item.room)}</span></td>
+      <td><button type="button" class="btn-schedule-delete" aria-label="Dersi sil: ${escapeAiHtml(item.name)}" style="background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--danger);" title="Sil">×</button></td>
     `;
+    var delBtn = tr.querySelector(".btn-schedule-delete");
+    if (delBtn) {
+      delBtn.addEventListener("click", function() { deleteCourse(idx); });
+    }
     tbody.appendChild(tr);
   });
 }
@@ -418,9 +530,8 @@ function submitNewCourse(e) {
   if (time && name && room) {
     var list = getSchedule();
     list.push({ day: day, time: time, name: name, room: room });
-    localStorage.setItem(SCH_KEY, JSON.stringify(list));
+    saveSchedule(list);
     renderScheduleUI();
-  renderAgnoUI();
     document.getElementById("course-add-form").reset();
     toggleAddCourseForm();
     showPortalToast("Ders programa eklendi! 📅");
@@ -430,9 +541,8 @@ function submitNewCourse(e) {
 function deleteCourse(idx) {
   var list = getSchedule();
   list.splice(idx, 1);
-  localStorage.setItem(SCH_KEY, JSON.stringify(list));
+  saveSchedule(list);
   renderScheduleUI();
-  renderAgnoUI();
   showPortalToast("Ders silindi.");
 }
 
@@ -526,6 +636,15 @@ function filterTaskCards(week, btn) {
   renderTaskCards(currentCardsFilterWeek);
 }
 
+var taskIdCounter = 1;
+function ensureTaskRowIds() {
+  document.querySelectorAll("#tasks-list-container .task-row").forEach(function(r) {
+    if (!r.getAttribute("data-task-id")) {
+      r.setAttribute("data-task-id", "task-" + (taskIdCounter++));
+    }
+  });
+}
+
 function renderTaskCards(weekFilter) {
   if (!weekFilter) weekFilter = currentCardsFilterWeek || "all";
   currentCardsFilterWeek = weekFilter;
@@ -534,6 +653,7 @@ function renderTaskCards(weekFilter) {
   if (!grid) return;
   grid.innerHTML = "";
 
+  ensureTaskRowIds();
   var rows = document.querySelectorAll(".task-row");
   var matchedCount = 0;
 
@@ -544,6 +664,7 @@ function renderTaskCards(weekFilter) {
     }
     matchedCount++;
 
+    var taskId = r.getAttribute("data-task-id");
     var isDone = r.classList.contains("completed") || r.getAttribute("data-status") === "completed";
     var priority = r.getAttribute("data-priority") || "Orta";
     var titleEl = r.querySelector(".task-title");
@@ -555,6 +676,7 @@ function renderTaskCards(weekFilter) {
     card.className = "task-card-item" + (isDone ? " completed" : "");
     card.setAttribute("data-week", w);
     card.setAttribute("data-priority", priority);
+    card.setAttribute("data-task-id", taskId);
     card.setAttribute("data-task-title", title);
 
     var pBadgeClass = priority === "Yüksek" ? "badge-p-high" : (priority === "Düşük" ? "badge-p-low" : "badge-p-mid");
@@ -565,7 +687,7 @@ function renderTaskCards(weekFilter) {
           <span class="mini-badge">${escapeAiHtml(w)}. Hafta</span>
           <span class="mini-badge ${pBadgeClass}">${escapeAiHtml(priority)}</span>
         </div>
-        <button class="btn-task-delete" type="button" title="Görevi Sil">🗑️</button>
+        <button class="btn-task-delete" type="button" title="Görevi Sil" aria-label="Görevi sil: ${escapeAiHtml(title)}">🗑️</button>
       </div>
       <div>
         <h4 class="task-card-title">${escapeAiHtml(title)}</h4>
@@ -574,25 +696,25 @@ function renderTaskCards(weekFilter) {
       <div class="task-card-footer">
         <label class="task-card-status-label" style="cursor:pointer; display:flex; align-items:center; gap:0.4rem;">
           <input type="checkbox" class="task-card-checkbox" ${isDone ? 'checked' : ''} />
-          <span class="task-card-status-text" style="font-size:0.8rem; font-weight:600; color:${isDone ? 'var(--secondary)' : 'var(--text-muted)'};">${isDone ? '✅ Tamamlandı' : '⏳ Devam Ediyor'}</span>
+          <span class="task-card-status-text" style="font-size:0.8rem; font-weight:600; color:${isDone ? 'var(--success)' : 'var(--text-muted)'};">${isDone ? '✅ Tamamlandı' : '⏳ Devam Ediyor'}</span>
         </label>
         <button class="btn-action btn-action-focus" style="font-size:0.75rem; padding:0.25rem 0.55rem;" type="button">Listede Gör ↓</button>
       </div>
     `;
 
-    // Direct DOM event handlers - immune to quote escaping errors
+    // Doğrudan benzersiz taskId üzerinden olay dinleyicileri
     var delBtn = card.querySelector(".btn-task-delete");
     if (delBtn) {
       delBtn.addEventListener("click", function(e) {
         e.stopPropagation();
-        deleteTaskByTitle(title);
+        deleteTaskById(taskId);
       });
     }
 
     var chk = card.querySelector(".task-card-checkbox");
     if (chk) {
-      chk.addEventListener("change", function(e) {
-        toggleTaskFromCard(title, this.checked);
+      chk.addEventListener("change", function() {
+        toggleTaskFromCardById(taskId, this.checked);
       });
     }
 
@@ -600,7 +722,7 @@ function renderTaskCards(weekFilter) {
     if (focusBtn) {
       focusBtn.addEventListener("click", function(e) {
         e.stopPropagation();
-        focusTaskInList(title);
+        focusTaskInListById(taskId);
       });
     }
 
@@ -614,33 +736,58 @@ function renderTaskCards(weekFilter) {
   updateTaskCardsCounter();
 }
 
-function toggleTaskFromCard(taskTitle, isChecked) {
-  var rows = document.querySelectorAll(".task-row");
-  rows.forEach(function(r) {
-    var t = r.querySelector(".task-title");
-    if (t && t.textContent.trim().toLowerCase() === taskTitle.toLowerCase()) {
-      var chk = r.querySelector(".task-checkbox-input");
-      if (chk) chk.checked = isChecked;
-      r.classList.toggle("completed", isChecked);
-      r.setAttribute("data-status", isChecked ? "completed" : "in-progress");
-    }
-  });
+function findTaskRowById(taskId) {
+  var rows = document.querySelectorAll("#tasks-list-container .task-row");
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].getAttribute("data-task-id") === taskId) return rows[i];
+  }
+  return null;
+}
+
+function toggleTaskFromCardById(taskId, isChecked) {
+  var row = findTaskRowById(taskId);
+  if (!row) return;
+  var chk = row.querySelector(".task-checkbox-input");
+  if (chk) chk.checked = isChecked;
+  row.classList.toggle("completed", isChecked);
+  row.setAttribute("data-status", isChecked ? "completed" : "in-progress");
   updateAllStats();
+  filterTasks();
   renderTaskCards(currentCardsFilterWeek || "all");
   showPortalToast(isChecked ? "Görev tamamlandı! 🎉" : "Görev devam ediyor durumuna alındı.");
 }
 
-function focusTaskInList(taskTitle) {
+function toggleTaskFromCard(taskTitle, isChecked) {
+  var cleanTarget = normalizeTrSearch(taskTitle).trim();
   var rows = document.querySelectorAll(".task-row");
-  rows.forEach(function(r) {
-    var t = r.querySelector(".task-title");
-    if (t && t.textContent.trim().toLowerCase() === taskTitle.toLowerCase()) {
-      r.style.display = "flex";
-      r.scrollIntoView({ behavior: "smooth", block: "center" });
-      r.classList.add("task-focus-glow");
-      setTimeout(function() { r.classList.remove("task-focus-glow"); }, 2400);
+  for (var i = 0; i < rows.length; i++) {
+    var t = rows[i].querySelector(".task-title");
+    if (t && normalizeTrSearch(t.textContent).trim() === cleanTarget) {
+      toggleTaskFromCardById(rows[i].getAttribute("data-task-id"), isChecked);
+      return;
     }
-  });
+  }
+}
+
+function focusTaskInListById(taskId) {
+  var row = findTaskRowById(taskId);
+  if (!row) return;
+  row.style.display = "flex";
+  row.scrollIntoView({ behavior: "smooth", block: "center" });
+  row.classList.add("task-focus-glow");
+  setTimeout(function() { row.classList.remove("task-focus-glow"); }, 2400);
+}
+
+function focusTaskInList(taskTitle) {
+  var cleanTarget = normalizeTrSearch(taskTitle).trim();
+  var rows = document.querySelectorAll(".task-row");
+  for (var i = 0; i < rows.length; i++) {
+    var t = rows[i].querySelector(".task-title");
+    if (t && normalizeTrSearch(t.textContent).trim() === cleanTarget) {
+      focusTaskInListById(rows[i].getAttribute("data-task-id"));
+      return;
+    }
+  }
 }
 
 // GÖREV SİLME FONKSİYONLARI
@@ -656,26 +803,42 @@ function deleteTaskRow(btn) {
   }
 }
 
-function deleteTaskByTitle(taskTitle) {
-  var rows = document.querySelectorAll(".task-row");
-  var deleted = false;
-  var cleanTarget = normalizeTrSearch(taskTitle).trim();
-  rows.forEach(function(r) {
-    var t = r.querySelector(".task-title");
-    if (t) {
-      var rTitle = normalizeTrSearch(t.textContent).trim();
-      if (rTitle === cleanTarget || rTitle.includes(cleanTarget) || cleanTarget.includes(rTitle)) {
-        r.remove();
-        deleted = true;
-      }
-    }
-  });
+function deleteTaskById(taskId) {
+  var row = findTaskRowById(taskId);
+  if (!row) return false;
+  var title = row.querySelector(".task-title") ? row.querySelector(".task-title").textContent.trim() : "Görev";
+  row.remove();
+  updateAllStats();
+  filterTasks();
+  renderTaskCards(currentCardsFilterWeek || "all");
+  showPortalToast("'" + title + "' görevi silindi! 🗑️");
+  return true;
+}
 
-  if (deleted) {
+function deleteTaskByTitle(taskTitle) {
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#tasks-list-container .task-row"));
+  var cleanTarget = normalizeTrSearch(taskTitle).trim();
+  if (!cleanTarget) return false;
+
+  // Önce birebir eşleşme ara; yoksa yalnızca ilk kısmi eşleşmeyi sil (toplu yanlış silmeyi önler)
+  var targetRow = rows.find(function(r) {
+    var t = r.querySelector(".task-title");
+    return t && normalizeTrSearch(t.textContent).trim() === cleanTarget;
+  });
+  if (!targetRow) {
+    targetRow = rows.find(function(r) {
+      var t = r.querySelector(".task-title");
+      return t && normalizeTrSearch(t.textContent).trim().includes(cleanTarget);
+    });
+  }
+
+  if (targetRow) {
+    var removedTitle = targetRow.querySelector(".task-title") ? targetRow.querySelector(".task-title").textContent.trim() : taskTitle;
+    targetRow.remove();
     updateAllStats();
     filterTasks();
     renderTaskCards(currentCardsFilterWeek || "all");
-    showPortalToast("'" + taskTitle + "' görevi silindi! 🗑️");
+    showPortalToast("'" + removedTitle + "' görevi silindi! 🗑️");
     return true;
   }
   return false;
@@ -688,14 +851,20 @@ function deleteTaskByTitle(taskTitle) {
 var TASKS_STORAGE_KEY = "akademix_tasks_v1";
 var tasksRestored = false; // Geri yükleme bitmeden kayıt yapılıp veri ezilmesin
 
+function getTasksStorageKey() {
+  return TASKS_STORAGE_KEY + getUserStorageSuffix();
+}
+
 // Ekrandaki görev satırlarını düz veri nesnelerine çevirir
 function readTasksFromDom() {
+  ensureTaskRowIds();
   var list = [];
   document.querySelectorAll("#tasks-list-container .task-row").forEach(function(r) {
     var badges = r.querySelectorAll(".task-badges .mini-badge");
     var titleEl = r.querySelector(".task-title");
     var descEl = r.querySelector(".task-desc");
     list.push({
+      id: r.getAttribute("data-task-id") || ("task-" + (taskIdCounter++)),
       title: titleEl ? titleEl.textContent.trim() : "",
       desc: descEl ? descEl.textContent.trim() : "",
       week: r.getAttribute("data-week") || "1",
@@ -710,11 +879,10 @@ function readTasksFromDom() {
 function saveTasksToStorage() {
   if (!tasksRestored) return;
   try {
-    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(readTasksFromDom()));
+    localStorage.setItem(getTasksStorageKey(), JSON.stringify(readTasksFromDom()));
   } catch (e) {
     // Kota dolu veya gizli pencere: uygulama çalışmaya devam eder, kullanıcı uyarılır
     console.error("Görevler kaydedilemedi:", e);
-    // Diğer bildirimlerin ardından görünmesi için kısa gecikme
     setTimeout(function() {
       showPortalToast("⚠️ Görevler tarayıcıya kaydedilemedi. Değişiklikler yenilemede kaybolabilir.");
     }, 50);
@@ -723,7 +891,7 @@ function saveTasksToStorage() {
 
 function loadTasksFromStorage() {
   try {
-    var raw = localStorage.getItem(TASKS_STORAGE_KEY);
+    var raw = localStorage.getItem(getTasksStorageKey());
     if (!raw) return null;
     var data = JSON.parse(raw);
     if (!Array.isArray(data)) return null;
@@ -741,9 +909,11 @@ function buildTaskRow(task) {
   var priority = task.priority || "Orta";
   var category = task.category || "Genel";
   var isDone = task.status === "completed";
+  var taskId = task.id || ("task-" + Date.now() + "-" + (taskIdCounter++));
 
   var row = document.createElement("div");
   row.className = "task-row" + (isDone ? " completed" : "");
+  row.setAttribute("data-task-id", taskId);
   row.setAttribute("data-week", week);
   row.setAttribute("data-status", isDone ? "completed" : "in-progress");
   row.setAttribute("data-priority", priority);
@@ -751,7 +921,7 @@ function buildTaskRow(task) {
   var pBadgeClass = priority === "Yüksek" ? "badge-p-high" : (priority === "Orta" ? "badge-p-mid" : "");
 
   row.innerHTML = `
-    <input type="checkbox" class="task-checkbox-input" ${isDone ? "checked" : ""} onchange="toggleTaskStatus(this)" />
+    <input type="checkbox" class="task-checkbox-input" aria-label="Tamamlandı olarak işaretle: ${escapeAiHtml(task.title)}" ${isDone ? "checked" : ""} onchange="toggleTaskStatus(this)" />
     <div class="task-body">
       <div class="task-badges">
         <span class="mini-badge">${escapeAiHtml(week)}. Hafta</span>
@@ -761,18 +931,23 @@ function buildTaskRow(task) {
       <div class="task-title">${escapeAiHtml(task.title)}</div>
       <div class="task-desc">${escapeAiHtml(task.desc || "")}</div>
     </div>
-    <button class="btn-task-delete" onclick="deleteTaskRow(this)" title="Görevi Sil">🗑️</button>
+    <button class="btn-task-delete" onclick="deleteTaskRow(this)" title="Görevi Sil" aria-label="Görevi sil: ${escapeAiHtml(task.title)}">🗑️</button>
   `;
   return row;
 }
 
-// Kayıtlı görev varsa listeyi onlarla yeniden kurar; yoksa HTML'deki varsayılan görevler kalır
+// Kayıtlı görev varsa listeyi onlarla yeniden kurar; yoksa varsayılan görevleri yükler
 function restoreTasksFromStorage() {
   var saved = loadTasksFromStorage();
   var container = document.getElementById("tasks-list-container");
-  if (saved && container) {
-    container.innerHTML = "";
-    saved.forEach(function(t) { container.appendChild(buildTaskRow(t)); });
+  if (container) {
+    if (saved) {
+      container.innerHTML = "";
+      saved.forEach(function(t) { container.appendChild(buildTaskRow(t)); });
+    } else if (DEFAULT_TASKS_HTML) {
+      container.innerHTML = DEFAULT_TASKS_HTML;
+    }
+    ensureTaskRowIds();
   }
   tasksRestored = true;
 }
@@ -805,6 +980,40 @@ function addNewTaskDirectly(title, desc, week, priority, category) {
   return true;
 }
 
+function updateWeekSummaryCards() {
+  var cards = document.querySelectorAll("#weeks-modules-grid .week-card");
+  cards.forEach(function(card, idx) {
+    var wNo = String(idx + 1);
+    var weekRows = document.querySelectorAll('#tasks-list-container .task-row[data-week="' + wNo + '"]');
+    var total = weekRows.length;
+    var done = 0;
+    weekRows.forEach(function(r) {
+      if (r.classList.contains("completed") || r.getAttribute("data-status") === "completed") done++;
+    });
+
+    var badge = card.querySelector(".badge-status");
+    if (badge) {
+      badge.classList.remove("badge-done", "badge-active", "badge-future");
+      if (total > 0 && done === total) {
+        badge.classList.add("badge-done");
+        badge.textContent = wNo + ". Hafta • Tamamlandı";
+      } else if (done > 0) {
+        badge.classList.add("badge-active");
+        badge.textContent = wNo + ". Hafta • Devam Ediyor";
+      } else {
+        badge.classList.add("badge-future");
+        badge.textContent = wNo + ". Hafta • Planlandı";
+      }
+    }
+
+    var footer = card.querySelector(".week-card-footer");
+    if (footer) {
+      var topicCount = (WEEK_MODAL_DATA[idx + 1] && WEEK_MODAL_DATA[idx + 1].topics) ? WEEK_MODAL_DATA[idx + 1].topics.length : 4;
+      footer.textContent = topicCount + " Hedef • " + done + "/" + total + " Görev Tamamlandı →";
+    }
+  });
+}
+
 function updateAllStats() {
   var rows = document.querySelectorAll(".task-row");
   var total = rows.length;
@@ -826,6 +1035,12 @@ function updateAllStats() {
   var valEl = document.getElementById("progress-val-text");
   if (valEl) valEl.textContent = "%" + pct;
 
+  var updateEl = document.getElementById("progress-update-time");
+  if (updateEl) {
+    var now = new Date();
+    updateEl.textContent = "Son Güncelleme: " + now.toLocaleDateString("tr-TR") + " " + now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  }
+
   var elTotal = document.getElementById("stat-total-tasks");
   if (elTotal) elTotal.textContent = total;
   var elDone = document.getElementById("stat-done-tasks");
@@ -835,6 +1050,7 @@ function updateAllStats() {
   var elHigh = document.getElementById("stat-high-tasks");
   if (elHigh) elHigh.textContent = high;
 
+  updateWeekSummaryCards();
   updateTaskCardsCounter();
   saveTasksToStorage();
 }
@@ -925,7 +1141,7 @@ function filterTasks() {
     if (taskStatusFilter === "all") {
       matchS = true;
     } else if (taskStatusFilter === "high-priority") {
-      matchS = (rowPriority === "Yüksek");
+      matchS = (rowPriority === "Yüksek" && rowStatus !== "completed");
     } else {
       matchS = (taskStatusFilter === rowStatus);
     }
@@ -1069,14 +1285,14 @@ function showWeekModal(wNo) {
   taskContainer.innerHTML = "";
   var weekRows = document.querySelectorAll('.task-row[data-week="' + wNo + '"]');
   weekRows.forEach(function(r) {
-    var title = r.querySelector(".task-title").textContent;
+    var title = r.querySelector(".task-title") ? r.querySelector(".task-title").textContent : "";
     var isDone = r.classList.contains("completed");
-    var priority = r.getAttribute("data-priority");
+    var priority = r.getAttribute("data-priority") || "Orta";
     var div = document.createElement("div");
     div.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:var(--bg-hover); padding:0.45rem 0.75rem; border-radius:8px; font-size:0.83rem;";
     div.innerHTML = `
-      <span>${isDone ? '✅' : '⏳'} <strong>${title}</strong></span>
-      <span style="font-size:0.75rem; color:${priority === 'Yüksek' ? 'var(--danger)' : 'var(--text-muted)'}; font-weight:700;">${priority}</span>
+      <span>${isDone ? '✅' : '⏳'} <strong>${escapeAiHtml(title)}</strong></span>
+      <span style="font-size:0.75rem; color:${priority === 'Yüksek' ? 'var(--danger)' : 'var(--text-muted)'}; font-weight:700;">${escapeAiHtml(priority)}</span>
     `;
     taskContainer.appendChild(div);
   });
@@ -1115,9 +1331,13 @@ var DEFAULT_PERSONAL_NOTES = [
   }
 ];
 
+function getPersonalNotesStorageKey() {
+  return PERSONAL_NOTES_KEY + getUserStorageSuffix();
+}
+
 function getStoredPersonalNotes() {
   try {
-    var raw = localStorage.getItem(PERSONAL_NOTES_KEY);
+    var raw = localStorage.getItem(getPersonalNotesStorageKey());
     if (!raw) return DEFAULT_PERSONAL_NOTES.slice();
     var parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : DEFAULT_PERSONAL_NOTES.slice();
@@ -1128,7 +1348,7 @@ function getStoredPersonalNotes() {
 
 function savePersonalNotesToStorage(notes) {
   try {
-    localStorage.setItem(PERSONAL_NOTES_KEY, JSON.stringify(notes));
+    localStorage.setItem(getPersonalNotesStorageKey(), JSON.stringify(notes));
   } catch(e) {
     console.warn("Kişisel notlar kaydedilemedi:", e);
   }
@@ -1204,32 +1424,46 @@ function deletePersonalNote(noteId) {
 }
 
 // 8. TOAST BİLDİRİMİ
+var toastTimer = null;
 function showPortalToast(msg) {
   var t = document.getElementById("portal-toast");
+  if (!t) return;
+  if (toastTimer) clearTimeout(toastTimer);
   t.textContent = msg;
   t.style.display = "block";
-  setTimeout(function() { t.style.display = "none"; }, 2400);
+  toastTimer = setTimeout(function() {
+    t.style.display = "none";
+    toastTimer = null;
+  }, 2400);
 }
 
 // BAŞLANGIÇ ÇALIŞTIRICISI
 window.addEventListener("DOMContentLoaded", function() {
+  var tasksCont = document.getElementById("tasks-list-container");
+  if (tasksCont) DEFAULT_TASKS_HTML = tasksCont.innerHTML;
+
   initTheme();
-  restoreTasksFromStorage();
-  restorePersonalNotes();
+  updateAiProviderBadge();
 
   var session = localStorage.getItem("portal_session_user");
   if (session) {
     try {
       currentUser = JSON.parse(session);
+      restoreTasksFromStorage();
+      restorePersonalNotes();
       launchPortalApp();
     } catch(e) {
       currentUser = null;
+      restoreTasksFromStorage();
+      restorePersonalNotes();
       document.getElementById("auth-section").style.display = "flex";
       document.getElementById("student-portal-app").style.display = "none";
-      // ai-widget stays visible in the corner
     }
   } else {
     currentUser = null;
+    restoreTasksFromStorage();
+    restorePersonalNotes();
+    updateAllStats();
     document.getElementById("auth-section").style.display = "flex";
     document.getElementById("student-portal-app").style.display = "none";
     var aiW = document.querySelector(".ai-widget-wrapper");
@@ -1245,12 +1479,10 @@ window.addEventListener("DOMContentLoaded", function() {
 
 
 // =========================================================================
-
-// =========================================================================
 // AI AGENTIC AKSİYON FONKSİYONLARI (Ders Programı, AGNO, Notlar, Görevler)
 // =========================================================================
 function clearScheduleDirectly() {
-  localStorage.setItem(SCH_KEY, JSON.stringify([]));
+  saveSchedule([]);
   renderScheduleUI();
   showPortalToast("Haftalık ders programı temizlendi 🧹");
   return true;
@@ -1259,6 +1491,7 @@ function clearScheduleDirectly() {
 function quickDemoLogin() {
   currentUser = { name: "İsmail Korkmaz", email: "ismail@ktu.edu.tr", studentNo: "444082", dept: "Yazılım Geliştirme" };
   localStorage.setItem("portal_session_user", JSON.stringify(currentUser));
+  restoreTasksFromStorage();
   launchPortalApp();
   toggleAiDrawer(false);
   showPortalToast("Hızlı giriş yapıldı! Hoş geldin İsmail Korkmaz 🎉");
@@ -1272,7 +1505,7 @@ function addScheduleCourseDirectly(day, time, name, room) {
 
   var list = getSchedule();
   list.push({ day: day, time: time, name: name, room: room });
-  localStorage.setItem(SCH_KEY, JSON.stringify(list));
+  saveSchedule(list);
   renderScheduleUI();
   showPortalToast("'" + name + "' dersi programa eklendi! 📅");
   return true;
@@ -1286,7 +1519,7 @@ function createDefaultScheduleDirectly() {
     { day: "Perşembe", time: "09:00 - 11:00", name: "Web Programlama", room: "LAB-1" },
     { day: "Cuma", time: "14:00 - 16:00", name: "Yazılım Kalite & Test", room: "D303" }
   ];
-  localStorage.setItem(SCH_KEY, JSON.stringify(sample));
+  saveSchedule(sample);
   renderScheduleUI();
   showPortalToast("Örnek haftalık ders programı oluşturuldu! 📅✨");
   return true;
@@ -1295,11 +1528,12 @@ function createDefaultScheduleDirectly() {
 function deleteCourseByName(courseName) {
   var list = getSchedule();
   var origLen = list.length;
+  var cleanTarget = normalizeTrSearch(courseName);
   list = list.filter(function(item) {
-    return !item.name.toLowerCase().includes(courseName.toLowerCase());
+    return !normalizeTrSearch(item.name).includes(cleanTarget);
   });
   if (list.length < origLen) {
-    localStorage.setItem(SCH_KEY, JSON.stringify(list));
+    saveSchedule(list);
     renderScheduleUI();
     showPortalToast("'" + courseName + "' dersi programdan silindi! 🗑️");
     return true;
@@ -1307,14 +1541,16 @@ function deleteCourseByName(courseName) {
   return false;
 }
 
-function addAgnoCourseDirectly(name, credit, avg, letter, point) {
+function addAgnoCourseDirectly(name, credit, score, letter, gpa, isRelative) {
   var list = getAgnoCourses();
   list.push({
+    id: "c-" + Date.now(),
     name: name,
-    credit: credit,
-    avg: avg,
-    letter: letter,
-    point: point
+    credit: parseFloat(credit) || 4,
+    score: parseFloat(score) || 0,
+    letter: letter || "FF",
+    gpa: parseFloat(gpa) || 0,
+    isRelative: !!isRelative
   });
   saveAgnoCourses(list);
   renderAgnoUI();
@@ -1367,7 +1603,7 @@ function markTaskCompletedDirectly(taskTitle, isDone) {
   return false;
 }
 
-// ZENITH AI ASSISTANT KONTROLÖRÜ & MOTORU
+// AKADEMİX AI ASSISTANT KONTROLÖRÜ & MOTORU
 // =========================================================================
 var aiDrawerOpen = false;
 
@@ -1667,12 +1903,12 @@ async function callGeminiApi(promptText, apiKey, model) {
   var lastErr = null;
   for (var i = 0; i < candidateModels.length; i++) {
     var curModel = candidateModels[i];
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + curModel + ":generateContent?key=" + apiKey;
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + curModel + ":generateContent";
     try {
-      return await executeGeminiRequest(url, promptText);
+      return await executeGeminiRequest(url, promptText, apiKey);
     } catch(e) {
       lastErr = e;
-      // If 404, try next candidate model
+      // 404 ise sıradaki adayı dene
       if (String(e.message).indexOf("404") === -1 && String(e.message).indexOf("not found") === -1) {
         throw e;
       }
@@ -1681,7 +1917,7 @@ async function callGeminiApi(promptText, apiKey, model) {
   throw lastErr || new Error("Gemini API yanıt vermedi.");
 }
 
-async function executeGeminiRequest(url, promptText) {
+async function executeGeminiRequest(url, promptText, apiKey) {
 
   var systemContext = "Sen Karadeniz Teknik Üniversitesi (KTÜ) Fen Fakültesi Yazılım Geliştirme Bölümü Öğrenci Başarı ve Ders Paneli 'AkademiX'in sevimli, zeki yapay zeka danışmanısın. Nilay Sezin Yalçın (444090), Oğuzhan İnce (444083), İsmail Korkmaz (444082) ve Onur Uzun (444101) (Grup 4) tarafından geliştirildin. Görevin öğrencilere ders içerikleri, haftalık görevler, KTÜ 30 kişi kuralı (30'dan azsa MDS mutlak harf notları, 30 ve üzeriyse BDS çan eğrisi; final barajı en az 50), ders programı ve sınav notu hesaplama konularında samimi, motive edici, nazik ve emojili Türkçe rehberlik etmektir. Yanıtlarını kısa, net, samimi ve markdown formatında ver.";
 
@@ -1700,7 +1936,10 @@ async function executeGeminiRequest(url, promptText) {
 
   var resp = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
     body: JSON.stringify(payload)
   });
 
@@ -1761,19 +2000,9 @@ function detectExtraActionsForPrompt(query) {
     var vize = parseFloat(vizeMatch[1]);
     var fin = parseFloat(finalMatch[1]);
     var avg = Math.round(((vize * 0.4) + (fin * 0.6)) * 10) / 10;
-    var letter = "FF";
-    var point = 0.0;
-    if (fin >= 50) {
-      if (avg >= 90) { letter = "AA"; point = 4.0; }
-      else if (avg >= 80) { letter = "BA"; point = 3.5; }
-      else if (avg >= 75) { letter = "BB"; point = 3.0; }
-      else if (avg >= 70) { letter = "CB"; point = 2.5; }
-      else if (avg >= 60) { letter = "CC"; point = 2.0; }
-      else if (avg >= 50) { letter = "DC"; point = 1.5; }
-      else if (avg >= 40) { letter = "DD"; point = 1.0; }
-    }
-    var paramStr = "Yazılım Geliştirme|4|" + avg + "|" + letter + "|" + point;
-    actions.push({ label: "➕ Bu Notu AGNO Tabloma Ekle (" + letter + ")", action: "add_agno_course", param: paramStr });
+    var grade = calculateKtuLetter(avg, fin, false, 55);
+    var paramStr = "Yazılım Geliştirme|4|" + avg + "|" + grade.letter + "|" + grade.gpa;
+    actions.push({ label: "➕ Bu Notu AGNO Tabloma Ekle (" + grade.letter + ")", action: "add_agno_course", param: paramStr });
     actions.push({ label: "📊 Not Panosuna Git", action: "goto_grades" });
   }
 
@@ -1858,68 +2087,103 @@ function appendAiUserMessage(text) {
 
 function appendAiBotMessage(res) {
   var cont = document.getElementById("ai-messages-container");
+  if (!cont) return;
+
   var d = document.createElement("div");
   d.className = "ai-message bot";
 
-  var formattedText = formatAiMarkdown(res.text || "");
-  var tagHtml = res.tag ? `<div class="ai-api-tag ${res.tag.includes('Canlı') ? 'real' : ''}">${escapeAiHtml(res.tag)}</div>` : '';
-  var cardsHtml = "";
+  var avatar = document.createElement("div");
+  avatar.className = "ai-avatar";
+  avatar.style.cssText = "width:28px; height:28px; font-size:0.9rem; flex-shrink:0;";
+  avatar.textContent = "🤖";
+
+  var bubble = document.createElement("div");
+  bubble.className = "ai-msg-bubble";
+
+  var textWrap = document.createElement("div");
+  textWrap.innerHTML = formatAiMarkdown(res.text || "");
+  bubble.appendChild(textWrap);
+
   if (res.cards && res.cards.length > 0) {
-    cardsHtml += '<div class="ai-cards-stack">';
+    var cardsStack = document.createElement("div");
+    cardsStack.className = "ai-cards-stack";
+
     res.cards.forEach(function(c) {
-      if (c.type === "task_card") {
-        cardsHtml += `
-          <div class="ai-mini-card">
-            <div class="ai-card-title">${escapeAiHtml(c.title)}</div>
-            <div class="ai-card-footer">
-              <span style="font-size:0.75rem; color:var(--text-muted);">${c.badge} • ${c.status}</span>
-              <button class="ai-card-btn" onclick="executeAiAction('${c.actionType}', '${escapeAiQuotes(c.actionParam)}')">${c.actionLabel}</button>
-            </div>
-          </div>
-        `;
-      } else if (c.type === "week_card") {
-        cardsHtml += `
-          <div class="ai-mini-card" style="border-left: 3px solid var(--primary);">
-            <div class="ai-card-title">${escapeAiHtml(c.title)}</div>
-            <div class="ai-card-footer">
-              <span style="font-size:0.75rem; color:var(--text-muted);">${c.stats}</span>
-              <button class="ai-card-btn" onclick="executeAiAction('${c.actionType}', '${c.actionParam}')">${c.actionLabel}</button>
-            </div>
-          </div>
-        `;
+      var card = document.createElement("div");
+      card.className = "ai-mini-card";
+      if (c.type === "week_card") {
+        card.style.borderLeft = "3px solid var(--primary)";
       } else if (c.type === "calculator_card") {
-        cardsHtml += `
-          <div class="ai-mini-card" style="border-left: 3px solid var(--primary); background:var(--primary-light);">
-            <div class="ai-card-title">🧮 ${escapeAiHtml(c.title)}</div>
-            <div style="font-size:0.76rem; color:var(--text-muted);">${c.subtitle}</div>
-            <div class="ai-card-footer" style="justify-content:flex-end;">
-              <button class="ai-card-btn" onclick="executeAiAction('${c.actionType}')">${c.actionLabel}</button>
-            </div>
-          </div>
-        `;
+        card.style.borderLeft = "3px solid var(--primary)";
+        card.style.background = "var(--primary-light)";
       }
+
+      var titleEl = document.createElement("div");
+      titleEl.className = "ai-card-title";
+      titleEl.textContent = c.type === "calculator_card" ? ("🧮 " + (c.title || "")) : (c.title || "");
+      card.appendChild(titleEl);
+
+      if (c.type === "calculator_card" && c.subtitle) {
+        var subEl = document.createElement("div");
+        subEl.style.cssText = "font-size:0.76rem; color:var(--text-muted);";
+        subEl.textContent = c.subtitle;
+        card.appendChild(subEl);
+      }
+
+      var footer = document.createElement("div");
+      footer.className = "ai-card-footer";
+      if (c.type === "calculator_card") {
+        footer.style.justifyContent = "flex-end";
+      } else {
+        var meta = document.createElement("span");
+        meta.style.cssText = "font-size:0.75rem; color:var(--text-muted);";
+        meta.textContent = c.type === "task_card" ? ((c.badge || "") + " • " + (c.status || "")) : (c.stats || "");
+        footer.appendChild(meta);
+      }
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ai-card-btn";
+      btn.textContent = c.actionLabel || "Aç";
+      btn.addEventListener("click", function() {
+        executeAiAction(c.actionType, c.actionParam || "");
+      });
+      footer.appendChild(btn);
+
+      card.appendChild(footer);
+      cardsStack.appendChild(card);
     });
-    cardsHtml += '</div>';
+
+    bubble.appendChild(cardsStack);
   }
 
-  var actionsHtml = "";
   if (res.actions && res.actions.length > 0) {
-    actionsHtml += '<div class="ai-actions-stack">';
+    var actionsStack = document.createElement("div");
+    actionsStack.className = "ai-actions-stack";
+
     res.actions.forEach(function(a) {
-      actionsHtml += `<button class="ai-chip-btn" onclick="executeAiAction('${a.action}', '${escapeAiQuotes(a.param || '')}')">${a.label}</button>`;
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "ai-chip-btn";
+      chip.textContent = a.label || "";
+      chip.addEventListener("click", function() {
+        executeAiAction(a.action, a.param || "");
+      });
+      actionsStack.appendChild(chip);
     });
-    actionsHtml += '</div>';
+
+    bubble.appendChild(actionsStack);
   }
 
-  d.innerHTML = `
-    <div class="ai-avatar" style="width:28px; height:28px; font-size:0.9rem; flex-shrink:0;">🤖</div>
-    <div class="ai-msg-bubble">
-      ${formattedText}
-      ${cardsHtml}
-      ${actionsHtml}
-    </div>
-  `;
+  if (res.tag) {
+    var tagEl = document.createElement("div");
+    tagEl.className = "ai-api-tag" + (String(res.tag).includes("Canlı") ? " real" : "");
+    tagEl.textContent = res.tag;
+    bubble.appendChild(tagEl);
+  }
 
+  d.appendChild(avatar);
+  d.appendChild(bubble);
   cont.appendChild(d);
   cont.scrollTop = cont.scrollHeight;
 }
@@ -2241,24 +2505,10 @@ function generateAiAssistantResponse(query) {
     else if (raw.includes("web")) cName = "Web Programlama";
     else if (raw.includes("test") || raw.includes("kalite")) cName = "Yazılım Test & QA";
 
-    var letter = "FF";
-    var point = 0.0;
-    var statusDesc = "";
-
-    if (fin < 50) {
-      letter = "FF";
-      point = 0.0;
-      statusDesc = "❌ Başarısız (KTÜ Final 50 Barajı Altı!)";
-    } else {
-      if (avg >= 90) { letter = "AA"; point = 4.0; statusDesc = "🌟 Mükemmel (Geçti)"; }
-      else if (avg >= 80) { letter = "BA"; point = 3.5; statusDesc = "🎉 Çok İyi (Geçti)"; }
-      else if (avg >= 75) { letter = "BB"; point = 3.0; statusDesc = "✅ İyi (Geçti)"; }
-      else if (avg >= 70) { letter = "CB"; point = 2.5; statusDesc = "✅ Orta-İyi (Geçti)"; }
-      else if (avg >= 60) { letter = "CC"; point = 2.0; statusDesc = "✅ Orta (Geçti)"; }
-      else if (avg >= 50) { letter = "DC"; point = 1.5; statusDesc = "⚠️ Koşullu Geçer"; }
-      else if (avg >= 40) { letter = "DD"; point = 1.0; statusDesc = "⚠️ Koşullu Geçer"; }
-      else { letter = "FF"; point = 0.0; statusDesc = "❌ Başarısız (Kaldı)"; }
-    }
+    var gradeRes = calculateKtuLetter(avg, fin, false, 55);
+    var letter = gradeRes.letter;
+    var point = gradeRes.gpa;
+    var statusDesc = gradeRes.statusDesc;
 
     var agnoParam = cName + "|4|" + avg + "|" + letter + "|" + point;
     aiConversationState = null;
@@ -2502,10 +2752,13 @@ function executeAiAction(actionType, param) {
   } else if (actionType === "add_agno_course") {
     var parts = String(param).split("|");
     var cName = parts[0] || "Yazılım Geliştirme";
-    var cCredit = parseFloat(parts[1]) || 4;
-    var cAvg = parseFloat(parts[2]) || 70;
-    var cLetter = parts[3] || "BB";
-    var cPoint = parseFloat(parts[4]) || 3.0;
+    var cCredit = parseFloat(parts[1]);
+    if (isNaN(cCredit)) cCredit = 4;
+    var cAvg = parseFloat(parts[2]);
+    if (isNaN(cAvg)) cAvg = 0;
+    var cLetter = parts[3] || "FF";
+    var cPoint = parseFloat(parts[4]);
+    if (isNaN(cPoint)) cPoint = 0;
     addAgnoCourseDirectly(cName, cCredit, cAvg, cLetter, cPoint);
   } else if (actionType === "create_sample_schedule") {
     createDefaultScheduleDirectly();

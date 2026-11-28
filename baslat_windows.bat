@@ -36,7 +36,11 @@ echo Durdurmak icin bu pencereyi kapatin veya Ctrl + C basin.
 echo.
 rem Sunucu hazir olsun diye tarayiciyi 2 saniye sonra ac
 start "" /min cmd /c "ping -n 3 127.0.0.1 >nul && start http://localhost:5173"
-%PYCMD% -m http.server 5173
+if exist "%~dp0server.py" (
+    %PYCMD% "%~dp0server.py"
+) else (
+    %PYCMD% -m http.server 5173
+)
 goto end
 
 :run_node

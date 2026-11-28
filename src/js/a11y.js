@@ -39,13 +39,67 @@
   document.addEventListener("keydown", function (e) {
     var el = e.target;
     if (el && el.getAttribute && el.getAttribute("role") === "button" &&
-        (e.key === "Enter" || e.key === " ")) {
+      (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       el.click();
     }
   });
 
-  // Esc ile açık modalları kapat
+  // Açık modalı bul
+  function getActiveModal() {
+    var modals = document.querySelectorAll('.modal-overlay[role="dialog"]');
+    for (var i = modals.length - 1; i >= 0; i--) {
+      if (getComputedStyle(modals[i]).display !== "none") return modals[i];
+    }
+    return null;
+  }
+
+  function getFocusable(container) {
+    return Array.prototype.slice.call(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) {
+      return el.offsetParent !== null;
+    });
+  }
+
+  var lastFocusedBeforeModal = null;
+
+  function syncModalFocus() {
+    var active = getActiveModal();
+    if (active && !active.contains(document.activeElement)) {
+      if (document.activeElement && document.activeElement !== document.body) {
+        lastFocusedBeforeModal = document.activeElement;
+      }
+      var items = getFocusable(active);
+      if (items.length > 0) items[0].focus();
+    } else if (!active && lastFocusedBeforeModal) {
+      var prev = lastFocusedBeforeModal;
+      lastFocusedBeforeModal = null;
+      if (typeof prev.focus === "function" && document.contains(prev)) {
+        try { prev.focus(); } catch (err) { /* ignore */ }
+      }
+    }
+  }
+
+  // Modal içinde odak hapsi (Tab / Shift+Tab)
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var active = getActiveModal();
+    if (!active) return;
+    var items = getFocusable(active);
+    if (items.length === 0) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  // Esc ile açık modalları ve AI çekmecesini kapat
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     var closers = ["closeWeekModal", "closeCreateTaskModal", "closeCourseGradeWizard", "closeAiApiSettingsModal"];
@@ -54,16 +108,24 @@
         try { window[fn](); } catch (err) { /* modal zaten kapalı */ }
       }
     });
+    if (typeof window.toggleAiDrawer === "function") {
+      try { window.toggleAiDrawer(false); } catch (err) { /* çekmece zaten kapalı */ }
+    }
+    syncModalFocus();
   });
 
-  // Görevler ve notlar dinamik eklendiği için DOM değişikliklerini izle
+  // Görevler, notlar ve modallar dinamik değiştiği için DOM değişikliklerini izle
   document.addEventListener("DOMContentLoaded", function () {
     refresh();
     var pending = false;
     new MutationObserver(function () {
       if (pending) return;
       pending = true;
-      requestAnimationFrame(function () { pending = false; refresh(); });
-    }).observe(document.body, { childList: true, subtree: true });
+      requestAnimationFrame(function () {
+        pending = false;
+        refresh();
+        syncModalFocus();
+      });
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
   });
 })();

@@ -24,7 +24,7 @@
 
 * **İstemci Tarafı (Frontend):** HTML5 (Semantik yapı, ARIA erişilebilirlik nitelikleri), CSS3 (CSS Custom Properties / Değişkenler, CSS Grid, Flexbox, Medya Sorguları), Vanilla JavaScript (ES6+)
 * **Veri Kalıcılığı:** Web Storage API (`localStorage` ile görevler, kişisel notlar, ders programı, AGNO tablosu ve tema tercihlerinin tarayıcıda saklanması)
-* **Erişilebilirlik (a11y) & Kalite Güvencesi:** WCAG AA kontrast uyumluluğu (≥ 4.5:1), klavye navigasyonu (`Tab`, `Enter`, `Space`, `Escape`), gerçek DOM üzerinde çalışan 17 senaryoluk otomatik kabul testi koşucusu (`src/js/tests.js`)
+* **Erişilebilirlik (a11y) & Kalite Güvencesi:** WCAG AA kontrast uyumluluğu (≥ 4.5:1), klavye navigasyonu (`Tab`, `Enter`, `Space`, `Escape`, modal odak hapsi), gerçek DOM üzerinde çalışan 23 senaryoluk otomatik kabul testi koşucusu (`src/js/tests.js`)
 * **Yapay Zekâ Danışmanı:** Çevrimdışı çalışan dahili KTÜ kural motoru (`⚡ Yerel Motor`) ve isteğe bağlı kullanıcı tanımlı Google Gemini / OpenAI API bağlantısı
 * **Yerel Sunucu ve Otomasyon:** Python 3 (`http.server` tabanlı `server.py`), Windows Toplu İş Betiği (`baslat_windows.bat`), POSIX Kabuk Betiği (`baslat.sh`)
 * **Sürüm Kontrolü ve İşbirliği:** Git & GitHub (Issue takibi, görev bazlı commit geçmişi)
@@ -113,11 +113,11 @@ Yerel sunucu başlattıysanız tarayıcınızda **`http://localhost:5173`** adre
   * **Şifre:** `123456`
 * **Yeni Kayıt:** **"Kayıt Ol"** sekmesinden yeni bir öğrenci numarası ve e-posta ile hesap oluşturabilirsiniz.
 
-### 2. Otomatik Kabul Testlerini Çalıştırma (17 Test Senaryosu)
-Uygulamanın gerçek DOM ve iş mantığı üzerinde çalışan 17 otomatik kabul testini (`TC-01` – `TC-17`) çalıştırmak için:
+### 2. Otomatik Kabul Testlerini Çalıştırma (23 Test Senaryosu)
+Uygulamanın gerçek DOM ve iş mantığı üzerinde çalışan 23 otomatik kabul testini (`TC-01` – `TC-23`) çalıştırmak için:
 * **Sunucu üzerinden:** `http://localhost:5173/test-runner.html` veya `http://localhost:5173/index.html?test=1`
 * **Dosya üzerinden:** `src/test-runner.html` dosyasını tarayıcıda açın.
-*(Test koşucu mevcut `localStorage` verilerinizi yedekler, 17 testi koşturup sonuç tablosunu ekranda gösterir ve verilerinizi eksiksiz geri yükler.)*
+*(Test koşucu mevcut `localStorage` verilerinizi yedekler, 23 testi koşturup sonuç tablosunu ekranda gösterir ve verilerinizi eksiksiz geri yükler.)*
 
 ---
 
@@ -152,7 +152,7 @@ Edutrack/
 │   └── js/
 │       ├── portal.js                     # Ana uygulama mantığı (Görevler, filtre/arama, AGNO, notlar, AI asistan)
 │       ├── a11y.js                       # Erişilebilirlik yardımcıları (ARIA etiketleri, klavye navigasyonu, Esc)
-│       └── tests.js                      # Gerçek uygulama üzerinde çalışan 17 otomatik kabul testi (TC-01..TC-17)
+│       └── tests.js                      # Gerçek uygulama üzerinde çalışan 23 otomatik kabul testi (TC-01..TC-23)
 │
 ├── docs/                                 # Teknik dokümantasyon, raporlar ve kalite güvence belgeleri
 │   ├── README.md                         # Dokümanlar dizini rehberi

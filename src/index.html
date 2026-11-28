@@ -77,7 +77,7 @@
         <div id="reg-error-msg" style="display:none; color:var(--danger); background:rgba(239,68,68,0.1); border:1px solid var(--danger); border-radius:var(--radius-sm); padding:0.6rem; font-size:0.82rem; margin-bottom:0.85rem;">
           ❌ Lütfen tüm alanları eksiksiz doldurunuz!
         </div>
-        <div id="reg-success-msg" style="display:none; color:var(--secondary); background:rgba(16,185,129,0.1); border:1px solid var(--secondary); border-radius:var(--radius-sm); padding:0.6rem; font-size:0.82rem; margin-bottom:0.85rem;">
+        <div id="reg-success-msg" style="display:none; color:var(--success); background:rgba(16,185,129,0.1); border:1px solid var(--success); border-radius:var(--radius-sm); padding:0.6rem; font-size:0.82rem; margin-bottom:0.85rem;">
           ✅ Hesabınız başarıyla oluşturuldu! Giriş yapılıyor...
         </div>
         <button type="submit" class="btn-submit" style="width:100%; font-size:0.95rem; font-weight:800; padding:0.75rem;">Hesap Oluştur ve Başla ✨</button>
@@ -90,7 +90,7 @@
   </section>
 
   <!-- =========================================================================
-       2. ADIM: KAMPÜSAKIŞ ÖĞRENCİ PANELİ
+       2. ADIM: AKADEMİX ÖĞRENCİ PANELİ
        ========================================================================= -->
   <div id="student-portal-app" style="display:none;">
     
@@ -688,10 +688,10 @@
 
   
   <!-- KTÜ AKILLI DERS & NOT SİHİRBAZI MODALI (30 Kişi Kuralı & Değerlendirme Seçimi) -->
-  <div id="modal-grade-wizard" class="modal-overlay">
+  <div id="modal-grade-wizard" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-grade-wizard-title">
     <div class="modal-content" style="max-width:560px;">
       <div class="modal-header">
-        <h3 style="font-size:1.2rem; font-weight:800;">🎓 Ders Notu ve Harf Notu Hesapla</h3>
+        <h3 id="modal-grade-wizard-title" style="font-size:1.2rem; font-weight:800;">🎓 Ders Notu ve Harf Notu Hesapla</h3>
         <button aria-label="Kapat" class="modal-close-btn" onclick="closeCourseGradeWizard()">×</button>
       </div>
 
@@ -814,7 +814,7 @@
   </div>
 
   <!-- HAFTA DETAY MODALI (FR-06 & Haftalık Görev Entegrasyonu) -->
-  <div id="modal-week-view" class="modal-overlay">
+  <div id="modal-week-view" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-week-title-text">
     <div class="modal-content" style="max-width:560px;">
       <div class="modal-header">
         <h3 id="modal-week-title-text" style="font-size:1.2rem; font-weight:800;">Hafta Detayı</h3>
@@ -835,10 +835,10 @@
   </div>
 
   <!-- YENİ GÖREV EKLEME MODALI (FR-08 & Issue #6) -->
-  <div id="modal-create-task" class="modal-overlay">
+  <div id="modal-create-task" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-create-task-title">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 style="font-size:1.2rem; font-weight:800;">+ Yeni Görev / Mini Etkinlik Ekle</h3>
+        <h3 id="modal-create-task-title" style="font-size:1.2rem; font-weight:800;">+ Yeni Görev / Mini Etkinlik Ekle</h3>
         <button aria-label="Kapat" class="modal-close-btn" onclick="closeCreateTaskModal()">×</button>
       </div>
       <form onsubmit="saveNewTask(event)" novalidate>
@@ -898,7 +898,7 @@
   </script>
 
   <!-- =========================================================================
-       ZENITH AI - AKILLI DERS & BAŞARI DANIŞMANI (FLOATING WIDGET)
+       AKADEMİX AI - AKILLI DERS & BAŞARI DANIŞMANI (FLOATING WIDGET)
        ========================================================================= -->
   <div class="ai-widget-wrapper">
     <!-- Konuşma Balonu İpucu -->
@@ -1017,7 +1017,7 @@
   </div>
 
   <!-- Chat Drawer / Modal -->
-  <div id="ai-chat-drawer" class="ai-chat-drawer">
+  <div id="ai-chat-drawer" class="ai-chat-drawer" role="dialog" aria-label="AkademiX AI Danışmanı Sohbet Penceresi">
     <!-- Drawer Header -->
     <div class="ai-drawer-header">
       <div class="ai-header-left">
@@ -1061,10 +1061,10 @@
   <!-- =========================================================================
        YAPAY ZEKA (GEMINI / OPENAI) API AYARLARI MODALI
        ========================================================================= -->
-  <div id="modal-ai-api-settings" class="modal-overlay" style="z-index:10500;">
+  <div id="modal-ai-api-settings" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ai-api-title" style="z-index:10500;">
     <div class="modal-content" style="max-width:540px; padding:2rem;">
       <div class="modal-header">
-        <h3 style="display:flex; align-items:center; gap:0.6rem; font-size:1.25rem; font-weight:800; margin:0;">
+        <h3 id="modal-ai-api-title" style="display:flex; align-items:center; gap:0.6rem; font-size:1.25rem; font-weight:800; margin:0;">
           <span>🤖</span>
           <span>Yapay Zeka API Ayarları</span>
         </h3>

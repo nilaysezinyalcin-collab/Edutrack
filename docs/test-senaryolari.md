@@ -42,8 +42,14 @@ Test kodu: `src/js/tests.js`
 | TC-15 | FR-08 | Tarayıcı kaydedemiyor (kota dolu) | Uygulama çökmez, kullanıcı uyarılır | GEÇTİ |
 | TC-16 | NFR-02 | Form alanı etiketleri | Tüm form alanlarının erişilebilir adı var | GEÇTİ |
 | TC-17 | NFR-03 | Klavye erişimi | Hafta ve istatistik kartları `role="button"` ve `tabindex="0"` taşır | GEÇTİ |
+| TC-18 | NFR-08 | Hafta detay modalında XSS koruması | Zararlı HTML içeren görev başlığı hafta modalında düz metin görünür, kod çalışmaz | GEÇTİ |
+| TC-19 | FR-13, FR-14 | KTÜ AGNO (MDS/BDS, 50 final barajı ve AI ekleme) | MDS, BDS çan eğrisi, Final < 50 → FF ve AI üzerinden ekleme doğru AGNO üretir (`NaN` / `undefined` oluşmaz) | GEÇTİ |
+| TC-20 | NFR-08 | AGNO ve Ders Programı tablolarında XSS koruması | Tablolara girilen HTML etiketleri düz metin olarak gösterilir, kod çalışmaz | GEÇTİ |
+| TC-21 | FR-15, FR-08 | Kişisel çalışma notları kalıcılığı | Not eklenir, `localStorage`'da korunur ve silindiğinde kayıttan kalkar | GEÇTİ |
+| TC-22 | FR-04, FR-02 | Yüksek Öncelik filtresi ve karttan tekil silme | Sayaç ile filtrelenen görev sayısı eşleşir; karttan silme benzer başlıklı diğer görevi silmez | GEÇTİ |
+| TC-23 | FR-01, FR-03 | Giriş doğrulaması | Hatalı şifre reddedilip uyarı gösterilir; geçerli demo/kayıtlı hesapla giriş yapılır | GEÇTİ |
 
-**Özet: 17/17 GEÇTİ**
+**Özet: 23/23 GEÇTİ**
 
 ¹ **Testlerin yakaladığı hatalar:** TC-09, ilk çalıştırmada **KALDI**. Arama, `"İ".toLowerCase()` dönüşümü nedeniyle Türkçe büyük harflerle sonuç bulamıyordu. TC-10 ve TC-11 ise ilgili özellikler (boş sonuç mesajı, başlık doğrulaması) henüz olmadığı için **ATLANDI**. Üçü de issue #6 ile düzeltildi ve tekrar çalıştırmada GEÇTİ.
 
@@ -78,6 +84,10 @@ Otomatik test edilemeyen gereksinimler elle doğrulandı.
 | 8 | Tamamlanmış görev metninin kontrastı aydınlık temada yetersizdi | MT-03 | Giderildi (#3) |
 | 9 | `escapeAiHtml` fonksiyonu iki kez tanımlanmıştı; ikinci tanım boş değer kontrolünü kaldırıyordu | Kod incelemesi | Giderildi (#3) |
 | 10 | Kişisel çalışma notları sayfa yenilenince kayboluyordu | Manuel test / İnceleme | Giderildi (localStorage kalıcılığı eklendi) |
+| 11 | AI üzerinden AGNO'ya ders eklerken veri şeması uyuşmazlığı (`avg`/`point` vs `score`/`gpa`) `NaN` üretiyordu ve hesap kartı butonunda `actionParam` eksikti | Kod incelemesi / TC-19 | Giderildi |
+| 12 | Hafta detay modalı, AGNO tablosu, ders programı ve AI kart butonlarında kaçırılmamış `innerHTML` XSS riski vardı | Güvenlik incelemesi / TC-18, TC-20 | Giderildi |
+| 13 | "Yüksek Öncelik" sayacı ile filtresi uyuşmuyordu ve karttan silme alt dizi eşleşmesiyle birden fazla görevi silebiliyordu | Kod incelemesi / TC-22 | Giderildi |
+| 14 | Giriş formunda şifre doğrulanmıyor, sınav sihirbazı sıfırlanınca `disabled`/`required` durumu senkronize edilmiyor ve `--secondary` CSS değişkeni tanımsızdı | Kod incelemesi / TC-23 | Giderildi |
 
 **Açık kritik hata: yok.**
 

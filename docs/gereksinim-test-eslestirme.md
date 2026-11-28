@@ -8,16 +8,19 @@ Bu tablo, ders tarafından istenen her zorunlu gereksinimin uygulamada **hangi �
 
 ## 1. İşlevsel gereksinimler
 
-| Gereksinim (Teknik Doküman) | Kod | AkademiX'te karşılayan özellik | Test ID | Doğrulama adımı | İlgili issue |
-|---|---|---|---|---|---|
-| Haftalık ders/öğrenme kartları gösterilmeli | FR-01 | Panodaki 4 hafta kartı; karta tıklayınca hedefler ve görevler penceresi | TC-01 | Giriş yap → 4 hafta kartı görünür → karta tıkla → öğrenme hedefleri listelenir | – |
-| Görevler listelenmeli, durumları değiştirilebilmeli | FR-02 | "Görev ve Mini Etkinlikler" listesi, onay kutusu ile Tamamlandı / Devam Ediyor | TC-02, TC-06 | Bir görevin kutusunu işaretle → üstü çizilir, sayaçlar güncellenir | – |
-| Görev eklenebilmeli, geçersiz giriş yönetilmeli | FR-03 | "+ Görev Ekle" penceresi | TC-04, TC-11 | Başlığı boş bırakıp kaydet → görev eklenmez, uyarı görünür | #6 |
-| Durum veya hafta bilgisine göre filtreleme | FR-04 | Tümü / Devam Eden / Tamamlanan / Yüksek Öncelik butonları + hafta seçici | TC-07, TC-08 | "Devam Eden" seç → yalnızca tamamlanmamış görevler kalır; "3. Hafta" seç → yalnızca 3. hafta görevleri | – |
-| Arama özelliği | FR-05 | Görev arama kutusu (başlık, açıklama, kategori) | TC-09, TC-10 | "rapor" yaz → liste anında daralır; eşleşme yoksa "görev bulunamadı" mesajı | #6 |
-| Genel ilerlemeyi gösteren görsel gösterge | FR-06 | Dönem ilerleme çubuğu (%) ve istatistik kartları | TC-02, TC-12 | Bir görevi tamamla → yüzde ve "Tamamlanan" sayısı artar; tüm görevler silinirse %0 gösterilir | – |
-| Karanlık / aydınlık tema | FR-07 | Üst menüdeki tema butonu | TC-13 | Temayı değiştir → sayfayı yenile → seçilen tema korunur | – |
-| Sayfa yenilendiğinde verilerin korunması (localStorage) | FR-08 | Görev durumu, eklenen ve silinen görevler, tema tercihi tarayıcıda saklanır | TC-03, TC-14, TC-15 | Görevi tamamla → sayfayı yenile → görev hâlâ tamamlanmış, yüzde aynı | #2 |
+> *Not:* Tablodaki **Ders Kodu** sütunu *Proje 1 Teknik Dokümanı*ndaki asgari gereksinim kodlarını, **Proje Raporu Kodu** sütunu ise `docs/proje-raporu.md` içindeki genişletilmiş 17 FR numaralandırmasını eşler.
+
+| Gereksinim (Teknik Doküman) | Ders Kodu | Proje Raporu Kodu | AkademiX'te karşılayan özellik | Test ID | Doğrulama adımı | İlgili issue |
+|---|---|---|---|---|---|---|
+| Haftalık ders/öğrenme kartları gösterilmeli | FR-01 | FR-05, FR-06 | Panodaki 4 hafta kartı; karta tıklayınca hedefler ve görevler penceresi | TC-01, TC-18 | Giriş yap → 4 hafta kartı görünür → karta tıkla → öğrenme hedefleri listelenir | – |
+| Görevler listelenmeli, durumları değiştirilebilmeli | FR-02 | FR-08, FR-09 | "Görev ve Mini Etkinlikler" listesi, onay kutusu ile Tamamlandı / Devam Ediyor | TC-02, TC-06, TC-22 | Bir görevin kutusunu işaretle → üstü çizilir, sayaçlar güncellenir | – |
+| Görev eklenebilmeli, geçersiz giriş yönetilmeli | FR-03 | FR-02, FR-08 | "+ Görev Ekle" penceresi | TC-04, TC-11 | Başlığı boş bırakıp kaydet → görev eklenmez, uyarı görünür | #6 |
+| Durum veya hafta bilgisine göre filtreleme | FR-04 | FR-10 | Tümü / Devam Eden / Tamamlanan / Yüksek Öncelik butonları + hafta seçici | TC-07, TC-08, TC-22 | "Devam Eden" seç → yalnızca tamamlanmamış görevler kalır; "3. Hafta" seç → yalnızca 3. hafta görevleri | – |
+| Arama özelliği | FR-05 | FR-11 | Görev arama kutusu (başlık, açıklama, kategori) | TC-09, TC-10 | "rapor" yaz → liste anında daralır; eşleşme yoksa "görev bulunamadı" mesajı | #6 |
+| Genel ilerlemeyi gösteren görsel gösterge | FR-06 | FR-12 | Dönem ilerleme çubuğu (%) ve istatistik kartları | TC-02, TC-12, TC-22 | Bir görevi tamamla → yüzde ve "Tamamlanan" sayısı artar; tüm görevler silinirse %0 gösterilir | – |
+| Karanlık / aydınlık tema | FR-07 | FR-17 | Üst menüdeki tema butonu | TC-13 | Temayı değiştir → sayfayı yenile → seçilen tema korunur | – |
+| Sayfa yenilendiğinde verilerin korunması (localStorage) | FR-08 | NFR-06 | Görev durumu, eklenen ve silinen görevler, kişisel notlar, AGNO, ders programı ve tema tercihi tarayıcıda saklanır | TC-03, TC-14, TC-15, TC-21 | Görevi tamamla → sayfayı yenile → görev hâlâ tamamlanmış, yüzde aynı | #2 |
+| Kayıt/Giriş, Ders Programı, KTÜ AGNO ve Kişisel Notlar (Ek Kapsam) | – | FR-01, FR-03, FR-07, FR-13–15 | Giriş/kayıt doğrulaması, KTÜ 30 kişi kuralı (MDS/BDS) & 50 final barajı, ders programı ve kişisel notlar | TC-19, TC-20, TC-21, TC-23 | Hatalı şifre reddedilir; MDS/BDS/Final<50 doğru hesaplanır; kişisel notlar kaydedilip silinir | – |
 
 ## 2. İşlevsel olmayan gereksinimler
 

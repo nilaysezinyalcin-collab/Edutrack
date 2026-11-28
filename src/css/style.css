@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KampüsAkış (CampusFlow) - KTÜ Etkileşimli Ders & Başarı Portalı
+   Edutrack (AkademiX) - KTÜ Etkileşimli Ders & Başarı Portalı
    Canlı, Renkli, Modern Dashboard & Kusursuz Karanlık Mod
    ========================================================================== */
 
@@ -17,6 +17,7 @@
   --text-light: #64748b;
 
   --primary: #4f46e5; /* Canlı İndigo (WCAG AA 4.5:1 kontrast uyumlu) */
+  --secondary: #10b981;
   --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
   --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
@@ -54,6 +55,7 @@
   --text-light: #64748b;
 
   --primary: #818cf8;
+  --secondary: #34d399;
   --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
   --success-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
   --warning-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
@@ -830,7 +832,7 @@ textarea:focus-visible {
 }
 
 /* ==========================================================================
-   ZENITH AI - AKILLI KAMPÜS & DERS DANIŞMANI (Floating Widget)
+   AKADEMİX AI - AKILLI KAMPÜS & DERS DANIŞMANI (Floating Widget)
    ========================================================================== */
 .ai-widget-wrapper {
   position: fixed;
@@ -1272,33 +1274,6 @@ textarea:focus-visible {
 /* ==========================================================================
    DİNAMİK GÖREV KARTLARI GRİDİ & SİLME BUTONLARI
    ========================================================================== */
-.cards-view-tabs {
-  display: flex;
-  gap: 0.5rem;
-  background: var(--bg-hover);
-  padding: 0.25rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-}
-
-.btn-tab-toggle {
-  background: transparent;
-  border: none;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-tab-toggle.active {
-  background: var(--bg-surface);
-  color: var(--primary);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
 .task-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1402,173 +1377,6 @@ textarea:focus-visible {
   color: var(--danger);
   background: var(--danger-light);
   transform: scale(1.1);
-}
-
-
-/* =========================================================================
-   SPLIT-SCREEN AUTHENTICATION LAYOUT (KENARDA DURAN GİRİŞ PANELİ)
-   ========================================================================= */
-.auth-split-wrapper {
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  background: var(--bg-primary);
-  overflow-x: hidden;
-  position: relative;
-}
-
-.auth-showcase-panel {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3.5rem 4rem;
-  background: radial-gradient(circle at 15% 25%, rgba(99, 102, 241, 0.16) 0%, transparent 50%),
-              radial-gradient(circle at 85% 75%, rgba(236, 72, 153, 0.14) 0%, transparent 45%),
-              var(--bg-primary);
-  border-right: 1px solid var(--border-color);
-  position: relative;
-}
-
-.auth-showcase-content {
-  max-width: 600px;
-  width: 100%;
-}
-
-.auth-showcase-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  padding: 0.35rem 0.95rem;
-  border-radius: 30px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-  box-shadow: var(--shadow-sm);
-}
-
-.auth-mini-logo {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 900;
-  padding: 0.15rem 0.45rem;
-  border-radius: 6px;
-}
-
-.auth-showcase-title {
-  font-size: 2.6rem;
-  font-weight: 900;
-  line-height: 1.2;
-  color: var(--text-main);
-  margin-bottom: 1.2rem;
-  letter-spacing: -0.8px;
-}
-
-.auth-gradient-text {
-  background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.auth-showcase-desc {
-  font-size: 1.05rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 2.25rem;
-}
-
-.auth-feature-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.15rem;
-  margin-bottom: 2.5rem;
-}
-
-.auth-feature-item {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.15rem;
-  display: flex;
-  gap: 0.85rem;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.auth-feature-item:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary);
-}
-
-.feature-icon {
-  font-size: 1.5rem;
-  flex-shrink: 0;
-}
-
-.auth-feature-item strong {
-  display: block;
-  font-size: 0.88rem;
-  color: var(--text-main);
-  margin-bottom: 0.2rem;
-}
-
-.auth-feature-item p {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  line-height: 1.35;
-  margin: 0;
-}
-
-.auth-showcase-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  padding-top: 1.5rem;
-  border-top: 1px dashed var(--border-color);
-}
-
-/* Sağ Kenardaki Giriş Paneli (KENARDA) */
-.auth-side-panel {
-  width: 490px;
-  min-width: 440px;
-  height: 100vh;
-  background: var(--bg-surface);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 2.5rem;
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.08);
-  position: relative;
-  z-index: 10;
-  overflow-y: auto;
-}
-
-.auth-side-panel-inner {
-  width: 100%;
-  max-width: 380px;
-}
-
-@media (max-width: 960px) {
-  .auth-split-wrapper {
-    flex-direction: column;
-  }
-  .auth-showcase-panel {
-    display: none;
-  }
-  .auth-side-panel {
-    width: 100%;
-    min-width: 100%;
-    height: auto;
-    min-height: 100vh;
-    box-shadow: none;
-    padding: 2rem 1.5rem;
-  }
 }
 
 

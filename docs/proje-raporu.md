@@ -336,7 +336,7 @@ Giriş bölümünde (Bölüm 1.2) tanımlanan 6 temel proje hedefinin hangi yaz�
 | Hedef 1: Haftalık Öğrenme Modülü (FR-05, FR-06) | 4 haftalık ders kartları, durum rozetleri ve öğrenme hedefleri detay modalı | Tamamlandı (%100) | src/index.html, showWeekModal(), TC-01 testi |
 | Hedef 2: Doğrulanmış Görev Yönetimi ve Kalıcılık (FR-02, FR-08, FR-09) | Görev ekleme/tamamlama/silme, boş başlık uyarısı (#6), XSS kaçışı ve localStorage | Tamamlandı (%100) | src/js/portal.js, saveNewTask(), TC-02..06, TC-11 |
 | Hedef 3: Türkçe Duyarlı Arama ve Filtreleme (FR-10, FR-11) | normalizeTrSearch(), hafta/durum filtresi ve 'Aramanızla eşleşen görev bulunamadı' mesajı | Tamamlandı (%100) | src/js/portal.js, filterTasks(), TC-07..10 (#6) |
-| Hedef 4: Dinamik İlerleme ve İstatistik Takibi (FR-12, NFR-04) | Yüzde (%) ilerleme çubuğu ve tıklanabilir 4 canlı istatistik kartı | Tamamlandı (%100) | updateTaskCounters(), TC-02, TC-12 testi |
+| Hedef 4: Dinamik İlerleme ve İstatistik Takibi (FR-12, NFR-04) | Yüzde (%) ilerleme çubuğu ve tıklanabilir 4 canlı istatistik kartı | Tamamlandı (%100) | updateAllStats(), TC-02, TC-12, TC-22 testleri |
 | Hedef 5: KTÜ Akademik Araçlar (FR-07, FR-13..15) | KTÜ 30 kişi kuralı (MDS/BDS) ve 50 final barajı simülatörü, ders programı, kişisel notlar | Tamamlandı (%100) | src/js/portal.js, docs/kullanici-dokumani.pdf |
 | Hedef 6: Responsive Tasarım, Tema ve Erişilebilirlik (FR-17, NFR-03, NFR-05) | 320px–1280px sıfır yatay taşma, Aydınlık/Karanlık mod, WCAG AA kontrast ve klavye erişimi | Tamamlandı (%100) | src/css/style.css, src/js/a11y.js, TC-13, TC-16, TC-17, MT-01..03 |
 
