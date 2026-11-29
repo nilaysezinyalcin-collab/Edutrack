@@ -25,7 +25,7 @@
 * **İstemci Tarafı (Frontend):** HTML5 (Semantik yapı, ARIA erişilebilirlik nitelikleri), CSS3 (CSS Custom Properties / Değişkenler, CSS Grid, Flexbox, Medya Sorguları), Vanilla JavaScript (ES6+)
 * **Veri Kalıcılığı:** Web Storage API (`localStorage` ile görevler, kişisel notlar, ders programı, AGNO tablosu ve tema tercihlerinin tarayıcıda saklanması)
 * **Erişilebilirlik (a11y) & Kalite Güvencesi:** WCAG AA kontrast uyumluluğu (≥ 4.5:1), klavye navigasyonu (`Tab`, `Enter`, `Space`, `Escape`, modal odak hapsi), gerçek DOM üzerinde çalışan 23 senaryoluk otomatik kabul testi koşucusu (`src/js/tests.js`)
-* **Yapay Zekâ Danışmanı:** Çevrimdışı çalışan dahili KTÜ kural motoru (`⚡ Yerel Motor`) ve isteğe bağlı kullanıcı tanımlı Google Gemini / OpenAI API bağlantısı
+* **Yapay Zekâ Danışmanı:** Çevrimdışı çalışan dahili KTÜ kural motoru (` Yerel Motor`) ve isteğe bağlı kullanıcı tanımlı Google Gemini / OpenAI API bağlantısı
 * **Yerel Sunucu ve Otomasyon:** Python 3 (`http.server` tabanlı `server.py`), Windows Toplu İş Betiği (`baslat_windows.bat`), POSIX Kabuk Betiği (`baslat.sh`)
 * **Sürüm Kontrolü ve İşbirliği:** Git & GitHub (Issue takibi, görev bazlı commit geçmişi)
 
@@ -51,15 +51,15 @@
    * Gün, saat, ders adı ve derslik bilgisiyle haftalık ders programı oluşturma ve silme.
    * Oturumlar arası kalıcı (`localStorage`) kişisel çalışma notu ekleme ve silme.
 8. **Aydınlık / Karanlık Tema ve Tam Erişilebilirlik:**
-   * Tek tıkla Aydınlık (`☀️`) ve Karanlık (`🌙`) mod geçişi ve tercih kalıcılığı.
+   * Tek tıkla Aydınlık  ve Karanlık mod geçişi ve tercih kalıcılığı.
    * Mobil (`320px - 375px`), tablet (`768px`) ve masaüstü (`1280px+`) ekranlarda yatay taşma olmadan tam duyarlı (responsive) görünüm.
 9. **AkademiX AI Danışmanı (Yerel Kural Motoru + İsteğe Bağlı API):**
    * Depoda herhangi bir gizli API anahtarı **bulunmaz** (NFR-07). Asistan varsayılan olarak hiçbir anahtar gerektirmeden yerel KTÜ kural motoruyla çalışır.
-   * İsteyen kullanıcılar sağ alttaki asistan penceresinden **⚙️ (API Ayarları)** menüsünü açarak kendi Google Gemini veya OpenAI API anahtarlarını yalnızca kendi tarayıcılarında (`localStorage`) saklanmak üzere tanımlayabilir.
+   * İsteyen kullanıcılar sağ alttaki asistan penceresinden ** (API Ayarları)** menüsünü açarak kendi Google Gemini veya OpenAI API anahtarlarını yalnızca kendi tarayıcılarında (`localStorage`) saklanmak üzere tanımlayabilir.
 
 ---
 
-## 🚀 Kurulum Adımları
+##  Kurulum Adımları
 
 Projeyi temiz bir ortamda bilgisayarınıza kurmak için aşağıdaki adımları izleyin:
 
@@ -75,7 +75,7 @@ cd Edutrack
 
 ---
 
-## 💻 Çalıştırma Talimatları
+##  Çalıştırma Talimatları
 
 Uygulamayı işletim sisteminize ve tercihinize göre aşağıdaki yöntemlerden biriyle başlatabilirsiniz:
 
@@ -103,7 +103,7 @@ Herhangi bir terminal veya yerel sunucu kullanmadan doğrudan **`src/index.html`
 
 ---
 
-## 🎯 Demo Bilgisi ve Canlı Test Koşucusu
+##  Demo Bilgisi ve Canlı Test Koşucusu
 
 ### 1. Uygulama Giriş ve Demo Bilgileri
 Yerel sunucu başlattıysanız tarayıcınızda **`http://localhost:5173`** adresini (sunucusuz çalıştırdıysanız `src/index.html` dosyasını) açın:
@@ -121,7 +121,7 @@ Uygulamanın gerçek DOM ve iş mantığı üzerinde çalışan 23 otomatik kabu
 
 ---
 
-## 🖼️ Ekran Görüntüleri ve Sistem Diyagramları
+##  Ekran Görüntüleri ve Sistem Diyagramları
 
 Projeye ait mimari akış şeması ve veritabanı ER diyagramı `docs/` dizininde yer almaktadır:
 
@@ -140,7 +140,7 @@ Projeye ait mimari akış şeması ve veritabanı ER diyagramı `docs/` dizinind
 
 ---
 
-## 📂 Proje Dizin Yapısı
+##  Proje Dizin Yapısı
 
 ```text
 Edutrack/
@@ -189,7 +189,7 @@ Edutrack/
 
 ---
 
-## ⚠️ Bilinen Eksikler ve Sınırlamalar
+##  Bilinen Eksikler ve Sınırlamalar
 
 1. **Tarayıcı Bazlı Veri Saklama (`localStorage`):** Proje 1 kapsamında arka uç (backend) ve merkezi veritabanı sunucusu zorunlu olmadığından tüm veriler kullanıcının kendi tarayıcısında (`localStorage`) tutulur. Tarayıcı önbelleği temizlendiğinde veya farklı bir cihaz/tarayıcıdan girildiğinde veriler varsayılan başlangıç durumuna döner.
 2. **İstemci Tarafı Kimlik Doğrulama Simülasyonu:** Giriş ve kayıt ekranı istemci tarafında simüle edilmektedir; gerçek bir sunucu tabanlı oturum veya şifre kriptolama servisi Proje 2 / Proje 3 aşamalarında merkezi veritabanı ile entegre edilecektir.
