@@ -7,7 +7,7 @@
 
 ---
 
-## 👥 Grup Üyeleri, Rolleri ve Bireysel Raporları (Grup 4)
+##  Grup Üyeleri, Rolleri ve Bireysel Raporları (Grup 4)
 
 | Öğrenci No | Adı Soyadı | Projedeki Rolü | Atanan Issue'lar | Bireysel Yansıtma Raporu | Akran Değerlendirme Formu |
 | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -20,7 +20,7 @@
 
 ---
 
-## 🛠️ Kullanılan Teknolojiler
+##  Kullanılan Teknolojiler
 
 * **İstemci Tarafı (Frontend):** HTML5 (Semantik yapı, ARIA erişilebilirlik nitelikleri), CSS3 (CSS Custom Properties / Değişkenler, CSS Grid, Flexbox, Medya Sorguları), Vanilla JavaScript (ES6+)
 * **Veri Kalıcılığı:** Web Storage API (`localStorage` ile görevler, kişisel notlar, ders programı, AGNO tablosu ve tema tercihlerinin tarayıcıda saklanması)
@@ -31,7 +31,7 @@
 
 ---
 
-## ✨ Temel Özellikler
+##  Temel Özellikler
 
 1. **Kayıt, Giriş ve Hızlı Demo Oturumu:** Öğrenci numarası veya KTÜ e-postası ile kayıt/giriş simülasyonu ve tek tıkla **Hızlı Demo Girişi**.
 2. **Genel İlerleme Göstergesi ve Canlı Sayaçlar:** Tamamlanan görev oranına göre anlık güncellenen ilerleme çubuğu (`%`) ve tıklanabilir 4 istatistik kartı (*Toplam Görev*, *Tamamlanan*, *Devam Eden*, *Yüksek Öncelik*).
@@ -107,7 +107,7 @@ Herhangi bir terminal veya yerel sunucu kullanmadan doğrudan **`src/index.html`
 
 ### 1. Uygulama Giriş ve Demo Bilgileri
 Yerel sunucu başlattıysanız tarayıcınızda **`http://localhost:5173`** adresini (sunucusuz çalıştırdıysanız `src/index.html` dosyasını) açın:
-* **Hızlı Demo Girişi:** Giriş ekranındaki **"⚡ Hızlı Demo Girişi (İsmail Korkmaz - 444082)"** butonuna tıklayarak şifre girmeden doğrudan öğrenci paneline geçebilirsiniz.
+* **Hızlı Demo Girişi:** Giriş ekranındaki **" Hızlı Demo Girişi (İsmail Korkmaz - 444082)"** butonuna tıklayarak şifre girmeden doğrudan öğrenci paneline geçebilirsiniz.
 * **Manuel Demo Girişi:**
   * **Öğrenci No / E-Posta:** `444082` veya `ismail@ktu.edu.tr`
   * **Şifre:** `123456`
